@@ -1,11 +1,14 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Menu, X } from "lucide-react";
+import { BookOpen, Menu, X, User, LogOut } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+  const { user, signOut } = useAuth();
 
   const menuItems = [
     { label: "Home", href: "/" },
@@ -16,6 +19,22 @@ const Header = () => {
   ];
 
   const isActive = (href: string) => location.pathname === href;
+
+  const handleSignOut = async () => {
+    const { error } = await signOut();
+    if (error) {
+      toast({
+        title: "Erro",
+        description: "Erro ao fazer logout",
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Logout realizado",
+        description: "Até logo!",
+      });
+    }
+  };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-b">
@@ -41,9 +60,32 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center gap-4">
-          <Button variant="hero" size="sm" className="hidden md:flex">
-            Entrar
-          </Button>
+          {user ? (
+            <div className="hidden md:flex items-center gap-2">
+              <div className="flex items-center gap-2 text-sm">
+                <User className="h-4 w-4" />
+                <span className="text-muted-foreground">
+                  {user.email?.split('@')[0]}
+                </span>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSignOut}
+                className="flex items-center gap-1"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sair</span>
+              </Button>
+            </div>
+          ) : (
+            <Button variant="hero" size="sm" className="hidden md:flex" asChild>
+              <Link to="/auth">
+                <User className="h-4 w-4 mr-2" />
+                Entrar
+              </Link>
+            </Button>
+          )}
 
           {/* Mobile Menu Button */}
           <Button
@@ -73,9 +115,31 @@ const Header = () => {
                 {item.label}
               </Link>
             ))}
-            <Button variant="hero" size="sm" className="w-fit">
-              Entrar
-            </Button>
+            {user ? (
+              <div className="space-y-3">
+                <div className="flex items-center space-x-2 px-2 py-1 bg-muted rounded-lg">
+                  <User className="h-4 w-4" />
+                  <span className="text-sm text-muted-foreground">
+                    {user.email?.split('@')[0]}
+                  </span>
+                </div>
+                <Button 
+                  variant="outline" 
+                  className="w-fit" 
+                  onClick={handleSignOut}
+                >
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Sair
+                </Button>
+              </div>
+            ) : (
+              <Button variant="hero" size="sm" className="w-fit" asChild>
+                <Link to="/auth">
+                  <User className="h-4 w-4 mr-2" />
+                  Entrar
+                </Link>
+              </Button>
+            )}
           </nav>
         </div>
       )}
