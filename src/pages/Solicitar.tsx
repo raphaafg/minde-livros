@@ -1,10 +1,66 @@
+import { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, Search, Clock, AlertCircle } from "lucide-react";
+import { BookOpen, AlertCircle, Clock, Search, Loader2 } from "lucide-react";
+import { useGoogleBooks, type BookSearchResult } from "@/hooks/useGoogleBooks";
+import { BookSearchCard } from "@/components/BookSearchCard";
+import { BookRequestModal } from "@/components/BookRequestModal";
+import { useAuth } from "@/hooks/useAuth";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 const Solicitar = () => {
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const { books, loading, error, searchBooks, clearResults } = useGoogleBooks();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedBook, setSelectedBook] = useState<BookSearchResult | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      toast.error("Você precisa estar logado para solicitar livros");
+      navigate("/auth");
+    }
+  }, [user, authLoading, navigate]);
+
+  const handleSearch = () => {
+    if (searchQuery.trim()) {
+      searchBooks(searchQuery);
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
+
+  const handleBookSelect = (book: BookSearchResult) => {
+    setSelectedBook(book);
+    setIsModalOpen(true);
+  };
+
+  const handleRequestSuccess = () => {
+    clearResults();
+    setSearchQuery("");
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -61,48 +117,89 @@ const Solicitar = () => {
                   Buscar Livro
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="text-center py-12">
-                  <Clock className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold mb-4 text-foreground">
-                    Em breve!
-                  </h3>
-                  <p className="text-muted-foreground mb-6">
-                    A funcionalidade de busca e solicitação de livros está sendo desenvolvida.
-                    <br />
-                    Em breve você poderá pesquisar livros e fazer suas solicitações.
-                  </p>
-                  <p className="text-sm text-muted-foreground mb-6">
-                    Recursos que estarão disponíveis:
-                  </p>
-                  <ul className="text-left max-w-md mx-auto space-y-2 text-sm text-muted-foreground">
-                    <li className="flex items-center gap-2">
-                      <span className="w-2 h-2 bg-primary rounded-full" />
-                      Busca integrada com Google Books API
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="w-2 h-2 bg-primary rounded-full" />
-                      Informações detalhadas dos livros
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="w-2 h-2 bg-primary rounded-full" />
-                      Sistema de solicitações com justificativa
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="w-2 h-2 bg-primary rounded-full" />
-                      Acompanhamento de status em tempo real
-                    </li>
-                  </ul>
-                  <Button variant="hero" className="mt-8">
-                    Notificar-me quando estiver pronto
+              <CardContent className="space-y-6">
+                {/* Search Input */}
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Digite o título, autor ou ISBN do livro..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                  />
+                  <Button onClick={handleSearch} disabled={loading || !searchQuery.trim()}>
+                    {loading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Search className="w-4 h-4" />
+                    )}
                   </Button>
                 </div>
+
+                {/* Error Display */}
+                {error && (
+                  <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
+                    <p className="text-sm text-destructive">{error}</p>
+                  </div>
+                )}
+
+                {/* Search Results */}
+                {books.length > 0 && (
+                  <div>
+                    <h3 className="font-semibold mb-4">Resultados da busca ({books.length})</h3>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {books.map((book) => (
+                        <BookSearchCard
+                          key={book.id}
+                          book={book}
+                          onSelect={handleBookSelect}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* No Results */}
+                {!loading && searchQuery && books.length === 0 && !error && (
+                  <div className="text-center py-8">
+                    <BookOpen className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
+                    <p className="text-muted-foreground">
+                      Nenhum livro encontrado para "{searchQuery}". Tente uma busca diferente.
+                    </p>
+                  </div>
+                )}
+
+                {/* Initial State */}
+                {!searchQuery && books.length === 0 && (
+                  <div className="text-center py-12">
+                    <Search className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+                    <h3 className="text-xl font-semibold mb-2">Encontre seu livro</h3>
+                    <p className="text-muted-foreground mb-6">
+                      Use a busca acima para encontrar o livro que você precisa
+                    </p>
+                    <div className="space-y-2 text-sm text-muted-foreground">
+                      <p>• Busque por título, autor ou ISBN</p>
+                      <p>• Visualize informações detalhadas</p>
+                      <p>• Solicite com uma justificativa</p>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
         </section>
       </div>
 
+      {/* Book Request Modal */}
+      <BookRequestModal
+        book={selectedBook}
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setSelectedBook(null);
+        }}
+        onSuccess={handleRequestSuccess}
+      />
+      
       <Footer />
     </div>
   );
