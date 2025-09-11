@@ -14,48 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      livros: {
-        Row: {
-          ano_publicacao: number | null
-          autor: string | null
-          capa_url: string | null
-          created_at: string
-          descricao: string | null
-          editora: string | null
-          google_books_id: string | null
-          id: string
-          isbn: string | null
-          titulo: string
-          updated_at: string
-        }
-        Insert: {
-          ano_publicacao?: number | null
-          autor?: string | null
-          capa_url?: string | null
-          created_at?: string
-          descricao?: string | null
-          editora?: string | null
-          google_books_id?: string | null
-          id?: string
-          isbn?: string | null
-          titulo: string
-          updated_at?: string
-        }
-        Update: {
-          ano_publicacao?: number | null
-          autor?: string | null
-          capa_url?: string | null
-          created_at?: string
-          descricao?: string | null
-          editora?: string | null
-          google_books_id?: string | null
-          id?: string
-          isbn?: string | null
-          titulo?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -111,9 +69,15 @@ export type Database = {
           data_entrega: string | null
           data_envio: string | null
           doador_id: string | null
+          google_books_id: string
           id: string
           justificativa: string
-          livro_id: string
+          livro_ano_publicacao: number | null
+          livro_autor: string | null
+          livro_capa_url: string | null
+          livro_editora: string | null
+          livro_isbn: string | null
+          livro_titulo: string
           status: string
           updated_at: string
         }
@@ -129,9 +93,15 @@ export type Database = {
           data_entrega?: string | null
           data_envio?: string | null
           doador_id?: string | null
+          google_books_id?: string
           id?: string
           justificativa: string
-          livro_id: string
+          livro_ano_publicacao?: number | null
+          livro_autor?: string | null
+          livro_capa_url?: string | null
+          livro_editora?: string | null
+          livro_isbn?: string | null
+          livro_titulo?: string
           status?: string
           updated_at?: string
         }
@@ -147,21 +117,19 @@ export type Database = {
           data_entrega?: string | null
           data_envio?: string | null
           doador_id?: string | null
+          google_books_id?: string
           id?: string
           justificativa?: string
-          livro_id?: string
+          livro_ano_publicacao?: number | null
+          livro_autor?: string | null
+          livro_capa_url?: string | null
+          livro_editora?: string | null
+          livro_isbn?: string | null
+          livro_titulo?: string
           status?: string
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "solicitacoes_livro_id_fkey"
-            columns: ["livro_id"]
-            isOneToOne: false
-            referencedRelation: "livros"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
     }
     Views: {
