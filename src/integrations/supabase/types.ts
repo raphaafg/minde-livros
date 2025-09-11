@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      livros: {
+        Row: {
+          ano_publicacao: number | null
+          autor: string | null
+          capa_url: string | null
+          created_at: string
+          descricao: string | null
+          editora: string | null
+          google_books_id: string | null
+          id: string
+          isbn: string | null
+          titulo: string
+          updated_at: string
+        }
+        Insert: {
+          ano_publicacao?: number | null
+          autor?: string | null
+          capa_url?: string | null
+          created_at?: string
+          descricao?: string | null
+          editora?: string | null
+          google_books_id?: string | null
+          id?: string
+          isbn?: string | null
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          ano_publicacao?: number | null
+          autor?: string | null
+          capa_url?: string | null
+          created_at?: string
+          descricao?: string | null
+          editora?: string | null
+          google_books_id?: string | null
+          id?: string
+          isbn?: string | null
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -55,6 +97,71 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      solicitacoes: {
+        Row: {
+          avaliacao_consumidor: number | null
+          avaliacao_doador: number | null
+          codigo_rastreio: string | null
+          comentario_consumidor: string | null
+          comentario_doador: string | null
+          consumidor_id: string
+          created_at: string
+          data_compra: string | null
+          data_entrega: string | null
+          data_envio: string | null
+          doador_id: string | null
+          id: string
+          justificativa: string
+          livro_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          avaliacao_consumidor?: number | null
+          avaliacao_doador?: number | null
+          codigo_rastreio?: string | null
+          comentario_consumidor?: string | null
+          comentario_doador?: string | null
+          consumidor_id: string
+          created_at?: string
+          data_compra?: string | null
+          data_entrega?: string | null
+          data_envio?: string | null
+          doador_id?: string | null
+          id?: string
+          justificativa: string
+          livro_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          avaliacao_consumidor?: number | null
+          avaliacao_doador?: number | null
+          codigo_rastreio?: string | null
+          comentario_consumidor?: string | null
+          comentario_doador?: string | null
+          consumidor_id?: string
+          created_at?: string
+          data_compra?: string | null
+          data_entrega?: string | null
+          data_envio?: string | null
+          doador_id?: string | null
+          id?: string
+          justificativa?: string
+          livro_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solicitacoes_livro_id_fkey"
+            columns: ["livro_id"]
+            isOneToOne: false
+            referencedRelation: "livros"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
