@@ -4,7 +4,7 @@ import { BookOpen, Users, Heart, TrendingUp, Search, Gift } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Link } from "react-router-dom";
-import heroImage from "@/assets/hero-books.jpg";
+import heroImage from "@/assets/workflow-diagram.jpg";
 
 const Index = () => {
   const steps = [
@@ -67,7 +67,7 @@ const Index = () => {
           <div className="relative">
             <img 
               src={heroImage} 
-              alt="Pessoas compartilhando livros"
+              alt="Diagrama mostrando como funciona o processo de doação de livros no MINDÊ LIVROS"
               className="rounded-lg shadow-2xl"
             />
           </div>
