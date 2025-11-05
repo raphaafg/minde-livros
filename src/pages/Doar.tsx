@@ -3,8 +3,44 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Heart, Users, Gift, Clock, BookHeart } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { DonorDashboard } from "@/components/DonorDashboard";
+import { DonorRequestsList } from "@/components/DonorRequestsList";
+import { useNavigate } from "react-router-dom";
 
 const Doar = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [isDoador, setIsDoador] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function checkUserType() {
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('tipo_usuario')
+          .eq('user_id', user.id)
+          .single();
+
+        setIsDoador(profile?.tipo_usuario === 'doador');
+      } catch (error) {
+        console.error('Erro ao verificar tipo de usuário:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    checkUserType();
+  }, [user]);
+
   const benefits = [
     {
       icon: Heart,
@@ -70,58 +106,72 @@ const Doar = () => {
               })}
             </div>
 
-            {/* Em desenvolvimento */}
-            <Card className="max-w-2xl mx-auto">
-              <CardHeader>
-                <CardTitle className="text-2xl flex items-center gap-2 justify-center">
-                  <Heart className="h-6 w-6 text-secondary" />
-                  Área do Doador
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-8">
-                  <Clock className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold mb-4 text-foreground">
-                    Plataforma em Desenvolvimento
-                  </h3>
-                  <p className="text-muted-foreground mb-6">
-                    Estamos preparando uma experiência incrível para nossos doadores.
-                    <br />
-                    Em breve você poderá:
-                  </p>
-                  <ul className="text-left max-w-md mx-auto space-y-3 text-sm text-muted-foreground mb-8">
-                    <li className="flex items-center gap-2">
-                      <span className="w-2 h-2 bg-secondary rounded-full" />
-                      Ver solicitações de livros em tempo real
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="w-2 h-2 bg-secondary rounded-full" />
-                      Escolher quais pedidos atender
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="w-2 h-2 bg-secondary rounded-full" />
-                      Acompanhar suas doações
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="w-2 h-2 bg-secondary rounded-full" />
-                      Ver o impacto das suas ações
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="w-2 h-2 bg-secondary rounded-full" />
-                      Dashboard completo com estatísticas
-                    </li>
-                  </ul>
-                  <div className="space-y-3">
-                    <Button variant="donate" size="lg" className="w-full max-w-xs">
-                      Quero ser Notificado
-                    </Button>
-                    <p className="text-xs text-muted-foreground">
-                      Seja um dos primeiros a saber quando a plataforma estiver pronta
+            {/* Área do Doador */}
+            {loading ? (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground">Carregando...</p>
+              </div>
+            ) : !user ? (
+              <Card className="max-w-2xl mx-auto">
+                <CardHeader>
+                  <CardTitle className="text-2xl flex items-center gap-2 justify-center">
+                    <Heart className="h-6 w-6 text-secondary" />
+                    Área do Doador
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground mb-6">
+                      Para acessar a área do doador, você precisa estar logado.
                     </p>
+                    <Button 
+                      variant="donate" 
+                      size="lg"
+                      onClick={() => navigate('/auth')}
+                    >
+                      Fazer Login
+                    </Button>
                   </div>
+                </CardContent>
+              </Card>
+            ) : !isDoador ? (
+              <Card className="max-w-2xl mx-auto">
+                <CardHeader>
+                  <CardTitle className="text-2xl flex items-center gap-2 justify-center">
+                    <Heart className="h-6 w-6 text-secondary" />
+                    Área do Doador
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground mb-6">
+                      Seu cadastro é de consumidor. Para doar, você precisa criar uma conta como doador.
+                    </p>
+                    <Button 
+                      variant="donate" 
+                      size="lg"
+                      onClick={() => navigate('/auth')}
+                    >
+                      Criar Conta de Doador
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <div>
+                <div className="text-center mb-8">
+                  <h2 className="text-3xl font-bold mb-2 text-foreground flex items-center gap-2 justify-center">
+                    <Heart className="h-8 w-8 text-secondary" />
+                    Área do Doador
+                  </h2>
+                  <p className="text-muted-foreground">
+                    Gerencie suas doações e ajude quem precisa
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
+                <DonorDashboard userId={user.id} />
+                <DonorRequestsList userId={user.id} />
+              </div>
+            )}
           </div>
         </section>
 
