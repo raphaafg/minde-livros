@@ -22,6 +22,7 @@ export type Database = {
           email: string
           endereco: Json | null
           id: string
+          is_admin: boolean
           nome_completo: string | null
           telefone: string | null
           tipo_usuario: string
@@ -35,6 +36,7 @@ export type Database = {
           email: string
           endereco?: Json | null
           id?: string
+          is_admin?: boolean
           nome_completo?: string | null
           telefone?: string | null
           tipo_usuario?: string
@@ -48,6 +50,7 @@ export type Database = {
           email?: string
           endereco?: Json | null
           id?: string
+          is_admin?: boolean
           nome_completo?: string | null
           telefone?: string | null
           tipo_usuario?: string
