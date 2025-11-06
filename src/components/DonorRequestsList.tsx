@@ -8,9 +8,20 @@ export function DonorRequestsList({ userId }: { userId: string }) {
   const [pendentes, setPendentes] = useState<any[]>([]);
   const [minhas, setMinhas] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const fetchRequests = async () => {
     try {
+      // Verificar se é admin
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('is_admin')
+        .eq('user_id', userId)
+        .single();
+
+      const userIsAdmin = profile?.is_admin === true;
+      setIsAdmin(userIsAdmin);
+
       // Solicitações pendentes disponíveis
       const { data: pendentesData } = await supabase
         .from('solicitacoes')
@@ -18,12 +29,19 @@ export function DonorRequestsList({ userId }: { userId: string }) {
         .eq('status', 'pendente')
         .order('created_at', { ascending: false });
 
-      // Minhas doações (aceitas ou em andamento)
-      const { data: minhasData } = await supabase
+      // Minhas doações (aceitas ou em andamento) - Admin vê todas
+      let minhasQuery = supabase
         .from('solicitacoes')
         .select('*')
-        .eq('doador_id', userId)
         .order('created_at', { ascending: false });
+
+      if (!userIsAdmin) {
+        minhasQuery = minhasQuery.eq('doador_id', userId);
+      } else {
+        minhasQuery = minhasQuery.neq('status', 'pendente');
+      }
+
+      const { data: minhasData } = await minhasQuery;
 
       setPendentes(pendentesData || []);
       setMinhas(minhasData || []);
@@ -80,11 +98,13 @@ export function DonorRequestsList({ userId }: { userId: string }) {
           <div className="text-center py-12">
             <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <p className="text-muted-foreground">
-              Você ainda não aceitou nenhuma doação.
+              {isAdmin ? 'Não há doações em andamento.' : 'Você ainda não aceitou nenhuma doação.'}
             </p>
-            <p className="text-sm text-muted-foreground mt-2">
-              Veja as solicitações disponíveis e comece a ajudar!
-            </p>
+            {!isAdmin && (
+              <p className="text-sm text-muted-foreground mt-2">
+                Veja as solicitações disponíveis e comece a ajudar!
+              </p>
+            )}
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -93,7 +113,8 @@ export function DonorRequestsList({ userId }: { userId: string }) {
                 key={solicitacao.id}
                 solicitacao={solicitacao}
                 onUpdate={fetchRequests}
-                showActions={false}
+                showActions={isAdmin}
+                isAdmin={isAdmin}
               />
             ))}
           </div>

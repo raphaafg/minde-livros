@@ -26,11 +26,12 @@ const Doar = () => {
       try {
         const { data: profile } = await supabase
           .from('profiles')
-          .select('tipo_usuario')
+          .select('tipo_usuario, is_admin')
           .eq('user_id', user.id)
           .single();
 
-        setIsDoador(profile?.tipo_usuario === 'doador');
+        // Admin ou doador podem acessar a área do doador
+        setIsDoador(profile?.tipo_usuario === 'doador' || profile?.is_admin === true);
       } catch (error) {
         console.error('Erro ao verificar tipo de usuário:', error);
       } finally {

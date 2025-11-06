@@ -12,9 +12,10 @@ interface DonorRequestCardProps {
   solicitacao: any;
   onUpdate: () => void;
   showActions?: boolean;
+  isAdmin?: boolean;
 }
 
-export function DonorRequestCard({ solicitacao, onUpdate, showActions = true }: DonorRequestCardProps) {
+export function DonorRequestCard({ solicitacao, onUpdate, showActions = true, isAdmin = false }: DonorRequestCardProps) {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
@@ -42,6 +43,34 @@ export function DonorRequestCard({ solicitacao, onUpdate, showActions = true }: 
     } catch (error: any) {
       toast({
         title: "Erro ao aceitar solicitação",
+        description: error.message,
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCancel = async () => {
+    if (!confirm('Tem certeza que deseja cancelar esta solicitação?')) return;
+    
+    setLoading(true);
+    try {
+      const { error } = await supabase
+        .from('solicitacoes')
+        .update({ status: 'cancelada' })
+        .eq('id', solicitacao.id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Solicitação cancelada",
+        description: "A solicitação foi cancelada com sucesso."
+      });
+      onUpdate();
+    } catch (error: any) {
+      toast({
+        title: "Erro ao cancelar",
         description: error.message,
         variant: "destructive"
       });
@@ -132,6 +161,18 @@ export function DonorRequestCard({ solicitacao, onUpdate, showActions = true }: 
             className="w-full"
           >
             {loading ? "Aceitando..." : "Aceitar Doação"}
+          </Button>
+        </CardFooter>
+      )}
+      {showActions && isAdmin && solicitacao.status !== 'pendente' && solicitacao.status !== 'cancelada' && (
+        <CardFooter>
+          <Button 
+            onClick={handleCancel} 
+            disabled={loading}
+            variant="destructive"
+            className="w-full"
+          >
+            {loading ? "Cancelando..." : "Cancelar Solicitação"}
           </Button>
         </CardFooter>
       )}
