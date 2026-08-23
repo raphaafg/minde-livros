@@ -1,0 +1,40 @@
+# Requisitos — rastreabilidade
+
+Este diretório indexa os requisitos do projeto. O documento oficial está em:
+
+- **[DRS (PDF)](../../ref/requirements/MINDÊ%20LIVROS%20-%20REQUISITOS%201.pdf)**
+
+## Resumo (DRS)
+
+### Requisitos funcionais
+
+| ID | Descrição |
+|---|---|
+| RF01 | Cadastro e login de consumidores e doadores |
+| RF02 | Pesquisa de livros via API externa |
+| RF03 | Solicitação de até 1 livro por mês |
+| RF04 | Consumidor visualiza status das solicitações |
+| RF05 | Consumidor confirma recebimento |
+| RF06 | Doador visualiza solicitações disponíveis |
+| RF07 | Doador aceita solicitação e registra compra |
+| RF08 | Doador insere código de rastreio |
+| RF09 | Avaliações mútuas |
+| RF10 | Relatórios de contagem |
+
+### Regras de negócio
+
+| ID | Descrição |
+|---|---|
+| RN01 | 1 livro por mês por consumidor |
+| RN02 | Conclusão após confirmação de recebimento |
+| RN03 | Rastreio obrigatório para validar compra |
+| RN04 | Perfil completo exigido para solicitar/doar |
+| RN05 | Bloqueio de contas por fraude/descumprimento |
+
+## Status da implementação
+
+Ver matriz completa em [`docs/audit/AUDITORIA-TECNICA.md`](../audit/AUDITORIA-TECNICA.md), seção 3.
+
+## Diagrama de classes
+
+- [`ref/diagrams/class-diagram-minde-livros.png`](../../ref/diagrams/class-diagram-minde-livros.png)
