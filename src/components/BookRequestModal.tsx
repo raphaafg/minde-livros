@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { BookOpen, Calendar, Building2, User, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { getErrorMessage } from "@/lib/errors";
 import { toast } from "sonner";
 import type { BookSearchResult } from "@/hooks/useGoogleBooks";
 
@@ -46,9 +47,10 @@ export function BookRequestModal({ book, isOpen, onClose, onSuccess }: BookReque
       setJustificativa("");
       onSuccess();
       onClose();
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro ao criar solicitação:', error);
-      if (error.message?.includes('solicitar um livro por mês')) {
+      const mensagem = getErrorMessage(error, '');
+      if (mensagem.includes('solicitar um livro por mês')) {
         toast.error("Você já solicitou um livro este mês. Aguarde até o próximo mês para fazer uma nova solicitação.");
       } else {
         toast.error("Erro ao enviar solicitação. Tente novamente.");
