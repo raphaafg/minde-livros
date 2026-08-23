@@ -3,10 +3,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DonorRequestCard } from "./DonorRequestCard";
 import { AlertCircle } from "lucide-react";
+import type { Tables } from "@/integrations/supabase/types";
+
+type Solicitacao = Tables<"solicitacoes">;
 
 export function DonorRequestsList({ userId }: { userId: string }) {
-  const [pendentes, setPendentes] = useState<any[]>([]);
-  const [minhas, setMinhas] = useState<any[]>([]);
+  const [pendentes, setPendentes] = useState<Solicitacao[]>([]);
+  const [minhas, setMinhas] = useState<Solicitacao[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
 

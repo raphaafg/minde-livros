@@ -139,7 +139,68 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      aceitar_solicitacao: {
+        Args: { p_solicitacao_id: string }
+        Returns: {
+          avaliacao_consumidor: number | null
+          avaliacao_doador: number | null
+          codigo_rastreio: string | null
+          comentario_consumidor: string | null
+          comentario_doador: string | null
+          consumidor_id: string
+          created_at: string
+          data_compra: string | null
+          data_entrega: string | null
+          data_envio: string | null
+          doador_id: string | null
+          google_books_id: string
+          id: string
+          justificativa: string
+          livro_ano_publicacao: number | null
+          livro_autor: string | null
+          livro_capa_url: string | null
+          livro_editora: string | null
+          livro_isbn: string | null
+          livro_titulo: string
+          status: string
+          updated_at: string
+        }
+      }
+      cancelar_solicitacao: {
+        Args: { p_solicitacao_id: string }
+        Returns: {
+          avaliacao_consumidor: number | null
+          avaliacao_doador: number | null
+          codigo_rastreio: string | null
+          comentario_consumidor: string | null
+          comentario_doador: string | null
+          consumidor_id: string
+          created_at: string
+          data_compra: string | null
+          data_entrega: string | null
+          data_envio: string | null
+          doador_id: string | null
+          google_books_id: string
+          id: string
+          justificativa: string
+          livro_ano_publicacao: number | null
+          livro_autor: string | null
+          livro_capa_url: string | null
+          livro_editora: string | null
+          livro_isbn: string | null
+          livro_titulo: string
+          status: string
+          updated_at: string
+        }
+      }
+      is_admin: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
+      is_doador: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

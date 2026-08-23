@@ -2,14 +2,26 @@ import { useState } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/lib/errors";
 import { BookOpen, User, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import type { Tables } from "@/integrations/supabase/types";
 
 interface DonorRequestCardProps {
-  solicitacao: any;
+  solicitacao: Tables<"solicitacoes">;
   onUpdate: () => void;
   showActions?: boolean;
   isAdmin?: boolean;
@@ -17,21 +29,15 @@ interface DonorRequestCardProps {
 
 export function DonorRequestCard({ solicitacao, onUpdate, showActions = true, isAdmin = false }: DonorRequestCardProps) {
   const [loading, setLoading] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const { toast } = useToast();
 
   const handleAccept = async () => {
     setLoading(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Usuário não autenticado');
-
-      const { error } = await supabase
-        .from('solicitacoes')
-        .update({ 
-          doador_id: user.id,
-          status: 'aceita'
-        })
-        .eq('id', solicitacao.id);
+      const { error } = await supabase.rpc('aceitar_solicitacao', {
+        p_solicitacao_id: solicitacao.id
+      });
 
       if (error) throw error;
 
@@ -40,10 +46,13 @@ export function DonorRequestCard({ solicitacao, onUpdate, showActions = true, is
         description: "Agora você pode comprar e enviar o livro."
       });
       onUpdate();
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Erro ao aceitar solicitação",
-        description: error.message,
+        description: getErrorMessage(
+          error,
+          "Não foi possível aceitar a solicitação. Tente novamente."
+        ),
         variant: "destructive"
       });
     } finally {
@@ -52,14 +61,11 @@ export function DonorRequestCard({ solicitacao, onUpdate, showActions = true, is
   };
 
   const handleCancel = async () => {
-    if (!confirm('Tem certeza que deseja cancelar esta solicitação?')) return;
-    
     setLoading(true);
     try {
-      const { error } = await supabase
-        .from('solicitacoes')
-        .update({ status: 'cancelada' })
-        .eq('id', solicitacao.id);
+      const { error } = await supabase.rpc('cancelar_solicitacao', {
+        p_solicitacao_id: solicitacao.id
+      });
 
       if (error) throw error;
 
@@ -68,14 +74,18 @@ export function DonorRequestCard({ solicitacao, onUpdate, showActions = true, is
         description: "A solicitação foi cancelada com sucesso."
       });
       onUpdate();
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Erro ao cancelar",
-        description: error.message,
+        description: getErrorMessage(
+          error,
+          "Não foi possível cancelar a solicitação. Tente novamente."
+        ),
         variant: "destructive"
       });
     } finally {
       setLoading(false);
+      setConfirmOpen(false);
     }
   };
 
@@ -84,7 +94,8 @@ export function DonorRequestCard({ solicitacao, onUpdate, showActions = true, is
     aceita: "bg-blue-500/10 text-blue-600 border-blue-500/20",
     comprada: "bg-purple-500/10 text-purple-600 border-purple-500/20",
     enviada: "bg-orange-500/10 text-orange-600 border-orange-500/20",
-    entregue: "bg-green-500/10 text-green-600 border-green-500/20"
+    entregue: "bg-green-500/10 text-green-600 border-green-500/20",
+    cancelada: "bg-muted text-muted-foreground border-border"
   };
 
   const statusLabels: Record<string, string> = {
@@ -92,7 +103,8 @@ export function DonorRequestCard({ solicitacao, onUpdate, showActions = true, is
     aceita: "Aceita",
     comprada: "Comprada",
     enviada: "Enviada",
-    entregue: "Entregue"
+    entregue: "Entregue",
+    cancelada: "Cancelada"
   };
 
   return (
@@ -166,8 +178,8 @@ export function DonorRequestCard({ solicitacao, onUpdate, showActions = true, is
       )}
       {showActions && isAdmin && solicitacao.status !== 'pendente' && solicitacao.status !== 'cancelada' && (
         <CardFooter>
-          <Button 
-            onClick={handleCancel} 
+          <Button
+            onClick={() => setConfirmOpen(true)}
             disabled={loading}
             variant="destructive"
             className="w-full"
@@ -176,6 +188,30 @@ export function DonorRequestCard({ solicitacao, onUpdate, showActions = true, is
           </Button>
         </CardFooter>
       )}
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancelar esta solicitação?</AlertDialogTitle>
+            <AlertDialogDescription>
+              A solicitação de "{solicitacao.livro_titulo}" será cancelada e o
+              consumidor poderá solicitar outro livro. Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={loading}>Manter solicitação</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(event) => {
+                event.preventDefault();
+                handleCancel();
+              }}
+              disabled={loading}
+            >
+              {loading ? "Cancelando..." : "Sim, cancelar"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

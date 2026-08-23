@@ -31,6 +31,18 @@ Este diretório indexa os requisitos do projeto. O documento oficial está em:
 | RN04 | Perfil completo exigido para solicitar/doar |
 | RN05 | Bloqueio de contas por fraude/descumprimento |
 
+### Regras novas (não constam do DRS original)
+
+Registradas conforme §44 da regra de engenharia — requisitos propostos durante a evolução do projeto devem ser identificados como tal, não incorporados silenciosamente ao documento acadêmico.
+
+| ID | Descrição | Origem | Status |
+|---|---|---|---|
+| RN06 | Após o aceite, se o doador não movimentar a solicitação por **15 dias**, o consumidor pode cancelá-la | Decisão de produto, 23/08/2026 | Implementada — `cancelar_solicitacao()` |
+
+**Motivação da RN06:** sem ela, uma solicitação aceita e abandonada prenderia o consumidor indefinidamente. Como o trigger da RN01 desconsidera solicitações canceladas, o cancelamento devolve ao consumidor o direito de solicitar outro livro no mesmo mês.
+
+**Em aberto:** quando a Fase 3 introduzir os estados `comprada` e `enviada`, é preciso decidir se o prazo de 15 dias também se aplica a eles. Cancelar algo já despachado provavelmente não faz sentido.
+
 ## Status da implementação
 
 Ver matriz completa em [`docs/audit/AUDITORIA-TECNICA.md`](../audit/AUDITORIA-TECNICA.md), seção 3.
