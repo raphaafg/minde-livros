@@ -74,7 +74,7 @@ Registro das mudanças aplicadas em resposta à [Auditoria Técnica](AUDITORIA-T
 
 1. **Não validado contra o banco real.** Se a Parte A do roteiro revelar policies criadas pelo painel e não versionadas, os `DROP POLICY` desta migration não vão alcançá-las e o SEC-02 continuará aberto por trás delas.
 
-2. **`lint` e `build` precisam ser executados localmente** — não há Node/npm no ambiente onde as alterações foram feitas. O primeiro `npm run lint` acusou 9 erros, **todos pré-existentes** e em arquivos que a Fase 1 não tocou; foram corrigidos à parte (ver seção "Correções de lint pré-existentes"). Restam 9 *warnings*, que não reprovam o lint.
+2. **`lint` e `build` — executados e aprovados** em 23/08/2026: `eslint` com 0 erros e 9 *warnings*, `vite build` concluído em 4,93 s com 2637 módulos. A primeira execução havia acusado 9 erros, **todos pré-existentes** e em arquivos que a Fase 1 não tocou; foram corrigidos à parte (ver seção "Correções de lint pré-existentes").
 
 3. **`types.ts` foi editado à mão.** O arquivo é gerado; o bloco `Functions` foi preenchido manualmente porque o Supabase CLI não estava disponível. Regenerar com `supabase gen types typescript` assim que possível — o conteúdo deve ser equivalente.
 
@@ -105,3 +105,17 @@ Permanecem 9 *warnings* (`react-refresh/only-export-components` nos primitivos s
 ## Fora do escopo desta fase
 
 Permanecem abertos e planejados: BUG-01 (contagem de disponíveis sempre zero), BUG-04 (erros de consulta silenciados), SEC-03 (CHECK em `status`), SEC-09 (exclusão), MIG-01 (cadeia de migrations não reproduzível) e todo o fluxo das Fases 2 a 4.
+
+### Novo achado — PERF-01: peso dos assets
+
+O primeiro build bem-sucedido revelou o que a auditoria não pôde medir sem compilar:
+
+| Artefato | Tamanho | Observação |
+|---|---|---|
+| `workflow-diagram.jpg` | **1.805 kB** | Servido sem otimização nem formato moderno |
+| `index.js` | 564 kB (170 kB *gzip*) | Acima do limite de aviso do Vite |
+| `index.css` | 65 kB (11 kB *gzip*) | Adequado |
+
+A imagem pesa três vezes mais que todo o JavaScript da aplicação. Isso importa além do número: a plataforma atende pessoas que enfrentam dificuldade de acesso a material de estudo, população em que conexão limitada e franquia de dados móveis são comuns. Converter para WebP e redimensionar para a largura de exibição real resolve a maior parte sem tocar em código.
+
+O bundle de 564 kB é consequência de importar todo o conjunto shadcn/Radix num app de 7 rotas; `React.lazy` por rota resolveria, mas é otimização de menor retorno que a imagem.
