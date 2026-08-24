@@ -2,7 +2,10 @@
 
 Registro das mudanças aplicadas em resposta à [Auditoria Técnica](AUDITORIA-TECNICA.md). A auditoria permanece como retrato do commit `dc532e7` e não é reescrita.
 
-**Status:** implementado, **pendente de validação contra o banco real** — ver [roteiro de validação](../testing/supabase-validacao.md).
+**Status:** implementado, **aplicado no Supabase** e **validado de ponta a ponta** em 24/08/2026 (Partes A → B → deploy → C1/C2/C3/C11/C14 → B8).
+
+- Resultados: [`resultados-parte-c-2026-08-24.md`](../testing/resultados-parte-c-2026-08-24.md)
+- Narrativa: [`NARRATIVA-VALIDACAO-FASE-1.md`](../testing/NARRATIVA-VALIDACAO-FASE-1.md)
 
 ---
 
@@ -72,7 +75,7 @@ Registro das mudanças aplicadas em resposta à [Auditoria Técnica](AUDITORIA-T
 
 ## Riscos e pontos de atenção
 
-1. **Não validado contra o banco real.** Se a Parte A do roteiro revelar policies criadas pelo painel e não versionadas, os `DROP POLICY` desta migration não vão alcançá-las e o SEC-02 continuará aberto por trás delas.
+1. **Parte A + B + C concluídas (24/08/2026).** Migrations aplicadas. C1 bloqueia auto-promoção (`403`/`42501`); C2 bloqueia UPDATE genérico (`[]`); C3 aceita via RPC com sucesso. Detalhes: [`resultados-parte-c-2026-08-24.md`](../testing/resultados-parte-c-2026-08-24.md).
 
 2. **`lint` e `build` — executados e aprovados** em 23/08/2026: `eslint` com 0 erros e 9 *warnings*, `vite build` concluído em 4,93 s com 2637 módulos. A primeira execução havia acusado 9 erros, **todos pré-existentes** e em arquivos que a Fase 1 não tocou; foram corrigidos à parte (ver seção "Correções de lint pré-existentes").
 
@@ -83,6 +86,20 @@ Registro das mudanças aplicadas em resposta à [Auditoria Técnica](AUDITORIA-T
 5. **Edição de solicitação ficou sem caminho.** O DRS §3.1 prevê "Editar solicitação" e não havia interface para isso; com a remoção do UPDATE genérico, essa operação passará a exigir função de domínio própria na Fase 3.
 
 6. **RN06 mede a inatividade por `updated_at`.** Funciona porque só as funções de domínio escrevem na tabela. Se alguma rotina futura tocar a linha por outro motivo, o prazo reinicia indevidamente.
+
+---
+
+## Validação Supabase — encerrada (24/08/2026)
+
+| Etapa | Resultado |
+|---|---|
+| Parte A | Banco alinhado às migrations; sem policy fantasma |
+| Parte B | B1/B3/B5 vulneráveis; B4 = aceite nunca via PATCH (`[]`); INT-01 Google Books 429 |
+| Deploy | Duas migrations no SQL Editor |
+| Parte C | C1 `403`; C2 `[]`; C3 RPC ok; C11 consumidor `[]`; C14 UI Aceitar ok |
+| B8 | Solicitações de teste = `0` |
+
+Narrativa humana: [`docs/testing/NARRATIVA-VALIDACAO-FASE-1.md`](../testing/NARRATIVA-VALIDACAO-FASE-1.md).
 
 ---
 

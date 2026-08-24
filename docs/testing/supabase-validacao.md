@@ -135,32 +135,135 @@ select status, count(*) from public.solicitacoes group by status order by 2 desc
 
 ## Parte B — Reprodução das falhas
 
-> **Atenção:** esta parte **escreve** no banco. Use contas de teste, não a sua conta principal. A seção B0 prepara o ambiente e a B7 limpa tudo.
+> **Atenção:** esta parte **escreve** no banco. Use contas de teste, não a sua conta principal. A seção B0 prepara o ambiente e a B8 limpa tudo.
 
-### B0. Preparação
+### Contas de teste (ambiente local — 24/08/2026)
 
-1. Crie duas contas de teste pela tela `/auth` da aplicação:
-   - `teste.consumidor@…` como **Consumidor**
-   - `teste.doador@…` como **Doador**
-2. Se a confirmação de e-mail estiver ativa, confirme ambas (ou desative temporariamente em Authentication → Providers → Email).
-3. Logado como **consumidor de teste**, crie uma solicitação pela tela `/solicitar`.
-4. Anote os `user_id` das duas contas:
+| Papel | Email | Senha | Observação |
+|---|---|---|---|
+| Consumidor | `teste.consumidor+minde@gmail.com` | `Teste123` | Criada pela UI `/auth` |
+| Doador | `teste.doador+minde@gmail.com` | `Teste123` | Criada pela UI `/auth` |
+
+> **Senha só para validação local.** Não reutilize em produção. Se o repositório for público, troque a senha depois dos testes ou delete as contas.
+
+### B0. Preparação — step by step
+
+#### B0.1 Criar / confirmar usuários
+
+1. Suba a app: `npm run dev` → abra `/auth`.
+2. Cadastre as duas contas acima (tipo **Consumidor** e **Doador**).
+3. Se `Confirmed at` ficar `-` no painel Authentication → Users:
+   - **Opção rápida:** SQL Editor:
+
+```sql
+update auth.users
+set email_confirmed_at = coalesce(email_confirmed_at, now())
+where email in (
+  'teste.consumidor+minde@gmail.com',
+  'teste.doador+minde@gmail.com'
+);
+```
+
+   - Ou: Authentication → Providers → Email → desligar **Confirm email** (só enquanto testar).
+   - Nesta versão do painel **não existe** botão "Confirm user"; só "Send confirmation email".
+
+4. Confirme os perfis:
 
 ```sql
 select p.user_id, p.email, p.tipo_usuario, p.is_admin
 from public.profiles p
-where p.email like 'teste.%'
+where p.email like '%teste%'
 order by p.email;
 ```
 
-5. Anote o `id` da solicitação criada:
+Se o doador nasceu como `consumidor`, corrija:
 
 ```sql
-select id, consumidor_id, doador_id, status, livro_titulo
-from public.solicitacoes
-order by created_at desc
-limit 5;
+update public.profiles
+set tipo_usuario = 'doador'
+where email = 'teste.doador+minde@gmail.com';
 ```
+
+#### B0.2 Criar solicitação de teste
+
+**Preferência:** logado como consumidor → `/solicitar` → buscar livro → solicitar.
+
+##### Se a busca falhar com "Erro ao buscar livros" (bloqueio conhecido)
+
+A busca usa a Google Books API **sem chave**, direto do navegador:
+
+```text
+https://www.googleapis.com/books/v1/volumes?q=...&langRestrict=pt
+```
+
+Falhas comuns: rate limit (HTTP 429), rede/bloqueio, query muito curta (`A`), resposta não-OK genérica (`Erro ao buscar livros` em `useGoogleBooks.tsx`).
+
+**Isso não bloqueia a Parte B.** A Parte B testa RLS/autorização no Supabase, não a Google Books.
+
+**Desvio — criar solicitação pelo SQL Editor:**
+
+1. Pegue o `user_id` do consumidor (query do B0.1).
+2. Rode (substitua o UUID):
+
+```sql
+-- substitua O_USER_ID_DO_CONSUMIDOR pelo user_id de teste.consumidor+minde@gmail.com
+insert into public.solicitacoes (
+  consumidor_id,
+  google_books_id,
+  livro_titulo,
+  livro_autor,
+  livro_isbn,
+  justificativa,
+  status
+) values (
+  'O_USER_ID_DO_CONSUMIDOR',
+  'teste-manual-b0',
+  'Livro de Teste — Parte B',
+  'Autor Fictício',
+  '0000000000000',
+  'Solicitação criada via SQL para validação de segurança (Parte B).',
+  'pendente'
+)
+returning id, consumidor_id, status, livro_titulo, created_at;
+```
+
+3. Anote o `id` retornado — é o `<ID_SOLICITACAO>` dos testes B3/B4.
+
+> O trigger da RN01 continua valendo: se esse consumidor **já** tiver solicitação não cancelada no mês, o INSERT falha. Nesse caso cancele a anterior no SQL (`status = 'cancelada'`) só se for de teste, ou use outro mês/conta.
+
+4. Confirme:
+
+```sql
+select id, consumidor_id, doador_id, status, livro_titulo, created_at
+from public.solicitacoes
+where livro_titulo like '%Parte B%'
+   or google_books_id = 'teste-manual-b0'
+order by created_at desc;
+```
+
+#### B0.3 Checklist antes dos testes B1+
+
+- [ ] Dois usuários confirmados e com login ok
+- [ ] Consumidor = `tipo_usuario = 'consumidor'`
+- [ ] Doador = `tipo_usuario = 'doador'`
+- [ ] Existe 1 solicitação `pendente` do **consumidor de teste** (não use a solicitação real do A9)
+- [ ] `user_id`s e `id` da solicitação anotados
+
+### Diagnóstico rápido — Google Books (opcional)
+
+No navegador (aba anônima), abra:
+
+```text
+https://www.googleapis.com/books/v1/volumes?q=dom+casmurro&maxResults=1&printType=books&langRestrict=pt
+```
+
+| Resultado | Interpretação |
+|---|---|
+| JSON com `items` | API ok; problema pontual na app (tente query maior: `dom casmurro`) |
+| Erro 429 / quota | Rate limit sem API key — use o desvio SQL |
+| Página não carrega | Rede/firewall — use o desvio SQL |
+
+**Não trate correção da Google Books como pré-requisito da Fase 1.** Pode entrar depois (chave `VITE_GOOGLE_BOOKS_API_KEY`, timeout, mensagem melhor).
 
 ### Helper — cole isto no console do navegador
 
@@ -411,18 +514,24 @@ await Promise.allSettled([1,2,3].map(() =>
 
 ## Registro de resultados
 
-Preencha ao executar e me devolva:
+- Parte A: [`resultados-parte-a-2026-08-24.md`](resultados-parte-a-2026-08-24.md)
+- Parte B: [`resultados-parte-b-2026-08-24.md`](resultados-parte-b-2026-08-24.md)
+- Parte C + B8: [`resultados-parte-c-2026-08-24.md`](resultados-parte-c-2026-08-24.md)
+- Narrativa (passo a passo humano): [`NARRATIVA-VALIDACAO-FASE-1.md`](NARRATIVA-VALIDACAO-FASE-1.md)
+- Planejamento: [`PLANEJAMENTO-POS-PARTE-A.md`](PLANEJAMENTO-POS-PARTE-A.md)
 
 | Teste | Data | Resultado | Observação |
 |---|---|---|---|
-| A1 policies | | | |
-| A3 tabela `livros` existe? | | | |
-| A5 CHECK em `status`? | | | |
-| A9 status distintos | | | |
-| B1 auto-promoção admin | | | |
-| B2 sequestro de perfil | | | |
-| B3 manipulação de solicitação | | | |
-| **B4 aceite funciona?** | | | **decisivo** |
-| B5 exposição de pendentes | | | |
-| B6 poder do admin | | | |
-| B7 RN01 bloqueia | | | |
+| A1–A9 | 24/08/2026 | OK | Inventário alinhado; Fase 1 ainda não no banco (A7) |
+| B1 | 24/08/2026 | **VULNERÁVEL** | Auto-promoção; revertido |
+| B3 | 24/08/2026 | **VULNERÁVEL** | Manipulação de solicitação; revertido |
+| **B4** | 24/08/2026 | **`HTTP 200 []`** | Aceite via PATCH nunca funcionou |
+| B5 | 24/08/2026 | **VULNERÁVEL** | 2 pendentes expostas |
+| B6 / B7 | — | não executados | Opcionais |
+| **Deploy migrations** | 24/08/2026 | OK | SQL Editor, ordem 120000 → 120100 |
+| C1 | 24/08/2026 | **OK** | `403` / `42501` |
+| C2 | 24/08/2026 | **OK** | `[]` |
+| C3 | 24/08/2026 | **OK** | RPC `aceitar_solicitacao` |
+| C11 | 24/08/2026 | **OK** | Consumidor GET pendentes → `[]` |
+| C14 | 24/08/2026 | **OK** | UI Aceitar → `teste-c14` aceita |
+| **B8** | 24/08/2026 | **OK** | Solicitações teste = `0` |
