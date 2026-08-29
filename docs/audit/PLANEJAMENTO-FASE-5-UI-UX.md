@@ -293,16 +293,69 @@ DropdownMenu no header; code splitting no Bloco 5.8)
 
 ---
 
-### Bloco 5.3 — Home
+### Bloco 5.3 — Home ✅ código concluído (29/08/2026) · ⚠️ migration pendente de aplicação
 
-1. Imagem hero gerada por IA (pessoas + livros), em formato moderno e otimizada
-2. Hero redesenhado: hierarquia tipográfica, espaço negativo, CTA único dominante
-3. Seção "3 passos" refinada
-4. **Stats reais** via nova RPC `obter_estatisticas_publicas()`
-5. Entrada de seções com fade + translateY sutil
+#### Estatísticas reais — corrige dado inventado
 
-**Arquivos:** `Index.tsx`, `src/assets/`, migration da RPC, `src/services/stats.ts`
-**Backend:** ver §RPC pública
+A Home exibia **números fabricados**: "1.2K+ pedidos atendidos", "850+ doadores ativos",
+"2.5K+ livros entregues". Eram literais no JSX, sem qualquer origem.
+
+Substituídos pela RPC `obter_estatisticas_publicas()`, que devolve apenas contagens
+agregadas e é acessível sem autenticação (a Home é a porta de entrada de visitantes).
+`security definer` é necessário porque um visitante anônimo não tem, via RLS, leitura
+sobre `solicitacoes` nem `profiles`. Nenhuma linha, identificador ou dado pessoal é exposto.
+
+Três estados tratados:
+
+| Estado | Comportamento |
+|---|---|
+| Carregando | Skeletons na caixa exata dos números — sem layout shift |
+| Tudo zero | Convite ("a comunidade está começando") em vez de três zeros, que comunicariam abandono |
+| Erro | Seção de números omitida. Numa landing, um bloco de erro pesa mais que a ausência do dado; o restante da página segue íntegro |
+
+Usa `useQuery` do TanStack Query, que já era dependência e estava subutilizado.
+
+#### Imagem do hero
+
+Gerada por IA: duas pessoas, entrega de livros, ilustração editorial plana na paleta do
+projeto, com espaço negativo à esquerda para o texto.
+
+| | Antes | Depois |
+|---|---|---|
+| Arquivo | `workflow-diagram.jpg` | `hero-doacao.webp` |
+| Peso | 1.805 kB | **47 kB** |
+
+Servida com `width`/`height` explícitos (elimina CLS), `loading="eager"` e
+`fetchPriority="high"` por estar acima da dobra. O JPG antigo foi removido do repositório.
+
+#### Redesenho
+
+- Hero deixou de ser faixa azul saturada com texto branco e passou a apoiar-se em
+  tipografia e espaço. **As demais páginas ainda usam `bg-hero-gradient`** — a
+  inconsistência é temporária e se resolve no Bloco 5.7
+- O `h1` era "MINDÊ LIVROS", gastando a maior peça tipográfica da página com o nome que
+  já está no header. Passou a enunciar a proposta: *"Livros que chegam a quem precisa"*
+- Dois CTAs em pé de igualdade (`request` e `donate`, ambos preenchidos) viraram
+  primário preenchido + secundário contornado
+- Os três passos perderam os `Card`: numeração, regra superior e espaço já separam.
+  A borda em volta de cada bloco era ruído
+- `Reveal` (novo) revela seções ao entrar na viewport — 6px, uma vez só, sem repetir
+
+> **Nota de copy:** os textos do hero e dos passos foram reescritos para criar hierarquia.
+> É mudança de conteúdo, não só de estilo — revise e ajuste o que não estiver no tom.
+
+#### ⚠️ Ação necessária
+
+A migration `20260829200000_fase5_estatisticas_publicas.sql` **não foi aplicada**.
+O projeto está ligado a um Supabase remoto e aplicar seria alterar produção.
+
+Enquanto não for aplicada, a chamada falha, `isError` assume e a seção de números
+simplesmente não aparece — a Home continua funcionando.
+
+**Arquivos:** `Index.tsx`, `src/services/stats.ts`, `src/components/common/Reveal.tsx`,
+`src/assets/hero-doacao.webp`, `src/integrations/supabase/types.ts`, migration
+
+**Validação:** `tsc --noEmit` ✓ · `lint` 0 erros · `build` ✓ · assets da Home: 1.805 kB → 47 kB
 
 ---
 

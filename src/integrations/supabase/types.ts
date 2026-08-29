@@ -261,6 +261,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      obter_estatisticas_publicas: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       perfil_completo: {
         Args: { p_user_id: string }
         Returns: boolean

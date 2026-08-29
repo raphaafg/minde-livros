@@ -1,144 +1,181 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { BookOpen, Users, Heart, TrendingUp, Search, Gift } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Link } from "react-router-dom";
-import heroImage from "@/assets/workflow-diagram.jpg";
+import { Reveal } from "@/components/common/Reveal";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { fetchEstatisticasPublicas } from "@/services/stats";
+import heroImage from "@/assets/hero-doacao.webp";
 
-const Index = () => {
-  const steps = [
-    {
-      icon: Search,
-      title: "Solicite um livro",
-      description: "Busque pelo livro que você precisa em nossa plataforma"
-    },
-    {
-      icon: Heart,
-      title: "Um doador atende",
-      description: "Alguém da comunidade se oferece para doar o livro"
-    },
-    {
-      icon: Gift,
-      title: "Você recebe e confirma",
-      description: "Receba o livro e confirme o recebimento para finalizar"
-    }
-  ];
+const steps = [
+  {
+    title: "Solicite um livro",
+    description: "Busque o título que você precisa e conte por que ele importa para você.",
+  },
+  {
+    title: "Um doador atende",
+    description: "Alguém da comunidade escolhe o seu pedido, compra e envia o livro.",
+  },
+  {
+    title: "Você recebe e confirma",
+    description: "Acompanhe o envio pelo rastreio e confirme o recebimento para encerrar.",
+  },
+];
 
-  const impactStats = [
-    { number: "1.2K+", label: "Pedidos atendidos" },
-    { number: "850+", label: "Doadores ativos" },
-    { number: "2.5K+", label: "Livros entregues" }
+function Stats() {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["estatisticas-publicas"],
+    queryFn: fetchEstatisticasPublicas,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Numa landing, um bloco de erro pesa mais do que a ausência do dado.
+  // A falha já é silenciosa por escolha: o resto da página continua íntegro.
+  if (isError) return null;
+
+  if (isLoading) {
+    return (
+      <dl className="grid gap-10 sm:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i}>
+            <Skeleton className="h-12 w-24" />
+            <Skeleton className="mt-3 h-4 w-32" />
+          </div>
+        ))}
+      </dl>
+    );
+  }
+
+  const total =
+    (data?.total_solicitacoes ?? 0) + (data?.total_doadores ?? 0) + (data?.total_consumidores ?? 0);
+
+  // Plataforma recém-lançada: três zeros comunicam abandono. Um convite, não.
+  if (total === 0) {
+    return (
+      <p className="measure text-lg leading-relaxed text-muted-foreground">
+        A comunidade está começando agora. Seja uma das primeiras pessoas a pedir um livro — ou a
+        realizar o pedido de alguém.
+      </p>
+    );
+  }
+
+  const items = [
+    { value: data?.total_entregues ?? 0, label: "Livros entregues" },
+    { value: data?.total_doadores ?? 0, label: "Doadores na comunidade" },
+    { value: data?.total_consumidores ?? 0, label: "Pessoas atendidas" },
   ];
 
   return (
+    <dl className="grid gap-10 sm:grid-cols-3">
+      {items.map((item) => (
+        <div key={item.label}>
+          <dd className="tabular-figures text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+            {item.value}
+          </dd>
+          <dt className="mt-2 text-sm text-muted-foreground">{item.label}</dt>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const Index = () => {
+  return (
     <div className="min-h-screen bg-background">
       <Header />
-      
-      {/* Hero Section */}
-      <section className="pt-16 pb-20 bg-hero-gradient relative overflow-hidden">
-        <div className="container mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
-          <div className="space-y-6 text-white">
-            <h1 className="text-5xl md:text-6xl font-bold leading-tight">
-              MINDÊ LIVROS
-            </h1>
-            <p className="text-xl opacity-90">
-              <span className="font-semibold">Movimento de Inclusão e Navegação</span><br />
-              <span className="font-semibold">para Doação e Educação</span>
-            </p>
-            <p className="text-lg opacity-80">
-              Conectando pessoas que precisam de livros a pessoas que desejam doar.
-            </p>
-            
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <Button variant="request" size="lg" className="text-lg" asChild>
-                <Link to="/solicitar">
-                  📖 Solicitar Livro
-                </Link>
-              </Button>
-              <Button variant="donate" size="lg" className="text-lg" asChild>
-                <Link to="/doar">
-                  🤝 Quero Doar
-                </Link>
-              </Button>
+
+      <main>
+        <section className="pt-28 md:pt-36">
+          <div className="container mx-auto pb-16 md:pb-24">
+            <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+              <Reveal className="max-w-xl">
+                <p className="text-sm font-medium text-muted-foreground">
+                  Movimento de Inclusão e Navegação para Doação e Educação
+                </p>
+                <h1 className="mt-4 text-4xl font-semibold leading-[1.08] text-foreground sm:text-5xl lg:text-6xl">
+                  Livros que chegam a quem precisa
+                </h1>
+                <p className="measure mt-6 text-lg leading-relaxed text-muted-foreground">
+                  O MINDÊ LIVROS conecta quem precisa de um livro a quem quer doar. Gratuito,
+                  transparente e acompanhado do pedido até a entrega.
+                </p>
+                <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                  <Button size="lg" asChild>
+                    <Link to="/solicitar">Solicitar um livro</Link>
+                  </Button>
+                  <Button size="lg" variant="outline" asChild>
+                    <Link to="/doar">Quero doar</Link>
+                  </Button>
+                </div>
+              </Reveal>
+
+              <Reveal delay={80}>
+                <img
+                  src={heroImage}
+                  alt="Uma pessoa entregando uma pilha de livros para outra, que estende as mãos para receber"
+                  width={1536}
+                  height={1024}
+                  loading="eager"
+                  fetchPriority="high"
+                  className="w-full rounded-2xl"
+                />
+              </Reveal>
             </div>
           </div>
-          
-          <div className="relative">
-            <img 
-              src={heroImage} 
-              alt="Diagrama mostrando como funciona o processo de doação de livros no MINDÊ LIVROS"
-              className="rounded-lg shadow-2xl"
-            />
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Como Funciona */}
-      <section className="py-20 bg-background">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold mb-4 text-foreground">Como Funciona</h2>
-            <p className="text-xl text-muted-foreground">
-              Simples, rápido e solidário
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8">
-            {steps.map((step, index) => {
-              const IconComponent = step.icon;
-              return (
-                <Card key={index} className="text-center p-8 hover:shadow-lg transition-all">
-                  <CardContent className="pt-6">
-                    <div className="mb-6 inline-flex p-4 rounded-full bg-primary/10">
-                      <IconComponent className="h-8 w-8 text-primary" />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-4 text-foreground">
-                      {step.title}
-                    </h3>
-                    <p className="text-muted-foreground">
+        <section className="border-t py-20 md:py-28">
+          <div className="container mx-auto">
+            <Reveal className="max-w-xl">
+              <h2 className="text-3xl font-semibold text-foreground sm:text-4xl">Como funciona</h2>
+              <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+                Três passos, do pedido à confirmação de entrega.
+              </p>
+            </Reveal>
+
+            {/* Sem cards: numeração e espaço já separam os passos. Uma borda em
+                volta de cada bloco só adicionaria ruído. */}
+            <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+              {steps.map((step, index) => (
+                <Reveal key={step.title} delay={index * 70}>
+                  <li className="border-t pt-6">
+                    <span className="tabular-figures text-sm font-medium text-muted-foreground">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="mt-3 text-lg font-semibold text-foreground">{step.title}</h3>
+                    <p className="measure mt-2 leading-relaxed text-muted-foreground">
                       {step.description}
                     </p>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                  </li>
+                </Reveal>
+              ))}
+            </ol>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Impacto Social */}
-      <section className="py-20 bg-muted">
-        <div className="container mx-auto px-4 text-center">
-          <div className="mb-16">
-            <h2 className="text-4xl font-bold mb-4 text-foreground">Nosso Impacto</h2>
-            <p className="text-xl text-muted-foreground">
-              Juntos estamos transformando vidas através da educação
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8">
-            {impactStats.map((stat, index) => (
-              <div key={index} className="space-y-4">
-                <div className="text-5xl font-bold text-primary">
-                  {stat.number}
-                </div>
-                <div className="text-lg font-medium text-foreground">
-                  {stat.label}
-                </div>
-              </div>
-            ))}
-          </div>
+        <section className="border-t bg-muted/40 py-20 md:py-28">
+          <div className="container mx-auto">
+            <Reveal className="max-w-xl">
+              <h2 className="text-3xl font-semibold text-foreground sm:text-4xl">Nosso impacto</h2>
+              <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+                Números reais da comunidade, atualizados a cada acesso.
+              </p>
+            </Reveal>
 
-          <div className="mt-16">
-            <Button variant="hero" size="lg" className="text-lg" asChild>
-              <Link to="/doar">
-                Faça Parte Dessa Comunidade
-              </Link>
-            </Button>
+            <Reveal className="mt-14">
+              <Stats />
+            </Reveal>
+
+            <Reveal className="mt-14">
+              <Button size="lg" asChild>
+                <Link to="/doar">Faça parte dessa comunidade</Link>
+              </Button>
+            </Reveal>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
       <Footer />
     </div>
