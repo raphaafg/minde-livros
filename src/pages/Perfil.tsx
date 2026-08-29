@@ -228,13 +228,9 @@ const Perfil = () => {
                         type="button"
                         variant="outline"
                         onClick={handleBuscarCep}
-                        disabled={cepLoading}
+                        isLoading={cepLoading}
                       >
-                        {cepLoading ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          "Buscar CEP"
-                        )}
+                        Buscar CEP
                       </Button>
                     </div>
                     {cepValidado && (
@@ -326,16 +322,10 @@ const Perfil = () => {
                 <Button
                   type="submit"
                   className="w-full"
-                  disabled={form.formState.isSubmitting || !cepValidado}
+                  disabled={!cepValidado}
+                  isLoading={form.formState.isSubmitting}
                 >
-                  {form.formState.isSubmitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Salvando...
-                    </>
-                  ) : (
-                    "Salvar perfil"
-                  )}
+                  Salvar perfil
                 </Button>
               </form>
             </CardContent>

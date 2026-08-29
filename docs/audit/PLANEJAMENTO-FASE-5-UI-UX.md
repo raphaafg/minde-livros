@@ -165,18 +165,64 @@ carregado por `unicode-range`)
 
 ---
 
-### Bloco 5.1 — Base components
+### Bloco 5.1 — Base components ✅ concluído (29/08/2026)
 
-1. `Button` — hierarquia primary/secondary/ghost/destructive; estados default/hover/pressed/focus/disabled/**loading**
-   - Prop `isLoading` que **preserva largura e altura** (corrige C4)
-2. `Input` / `Textarea` / `Select` — estados idle/hover/focus/filled/disabled/error/success
-3. `Card` — borda sutil, sem sombra pesada, sem card-dentro-de-card
-4. `Badge` + `RequestStatusBadge` — migrar `STATUS_COLORS` para tokens semânticos
-5. `Skeleton` — animação sutil
-6. **Novos:** `EmptyState`, `ErrorState` (com retry), `PageHeader`, `Section`, `StatCard`, `Spinner`
+1. `Button` — hierarquia documentada (`default → outline → ghost → link`, com `destructive`
+   ortogonal e `secondary` como segunda cor de marca); `active:scale-[0.98]` no press;
+   transição restrita a cor/opacidade/transform
+2. `Input` / `Textarea` / `SelectTrigger` — estilo compartilhado em `src/lib/field-styles.ts`,
+   cobrindo idle, hover, focus, filled, disabled e error (via `aria-invalid`)
+3. `Card` — `rounded-xl`, borda sutil, `shadow-xs`; `CardTitle` de 24px → 18px
+4. `Badge` — variantes semânticas (`success`/`warning`/`info`/`muted`), peso 600 → 500
+5. `Skeleton` — pulso próprio (1 → 0.6) mais suave que o `animate-pulse` padrão
+6. `STATUS_COLORS` migrado para tokens
+7. **Novos:** `Spinner`, `EmptyState`, `ErrorState` (com retry), `StatCard`
+8. Motion dos overlays normalizado
 
-**Arquivos:** `src/components/ui/*`, novos em `src/components/common/`
-**Risco:** médio — `Button` é usado em toda parte; aliases evitam quebra
+#### `isLoading` sem layout shift — corrige C4
+
+O rótulo permanece no fluxo (apenas invisível) e o spinner é sobreposto em `absolute`,
+então a caixa do botão não muda de tamanho. Aplicado nos 8 pontos identificados na auditoria:
+
+`Auth.tsx` ×2 · `Perfil.tsx` ×2 (submit e "Buscar CEP", que antes encolhia) ·
+`DonorRequestCard.tsx` ×3 · `RatingForm.tsx` · `BookRequestModal.tsx`
+
+Quando a prop não é passada, o DOM do botão continua idêntico ao anterior — nenhum
+dos outros botões muda de estrutura.
+
+Falta apenas o botão de busca de `Solicitar.tsx`, que será tratado no Bloco 5.5 junto
+com a conversão para `<form onSubmit>`.
+
+#### Motion dos overlays
+
+| Antes | Depois |
+|---|---|
+| Backdrop `bg-black/80` | `bg-overlay/50` + `backdrop-blur-subtle`, com token por tema |
+| Dialog 200ms nos dois sentidos | 280ms entrada / 200ms saída, com `ease-enter` e `ease-exit` |
+| Sheet 500ms abrindo, 300ms fechando | 280ms / 200ms |
+| `zoom-in-95` (salto de 5%) | `zoom-in-[0.98]` + `slide-in-from-top-1` |
+| Modais `sm:rounded-lg` | `rounded-2xl` (20px) |
+
+Verificado no `tailwindcss-animate` que `duration-*` e `ease-*` alimentam
+`animationDuration`/`animationTimingFunction`, então os tokens valem também para `animate-in`.
+
+#### Ajuste no `prefers-reduced-motion`
+
+A regra global do Bloco 5.0 zerava a duração de **todas** as animações, o que faria o
+spinner piscar em vez de girar. Indicadores de progresso agora são exceção e continuam
+girando, apenas mais devagar — reduzir movimento não pode custar a informação de que
+a operação está em andamento. Skeletons, ao contrário, param estáticos (comportamento correto).
+
+#### Componentes adiados
+
+`PageHeader` e `Section` **não** foram criados. Sem conhecer a forma real de uso nas páginas,
+seriam abstração especulativa. Ficam para o Bloco 5.7, onde o padrão real aparece.
+
+**Arquivos:** `src/components/ui/{button,spinner,input,textarea,select,card,badge,skeleton,dialog,alert-dialog,sheet,popover,dropdown-menu,tooltip}.tsx`,
+`src/components/common/{EmptyState,ErrorState,StatCard}.tsx`, `src/lib/field-styles.ts`,
+`src/types/solicitacao.ts`, `src/components/RequestStatusBadge.tsx` + 5 arquivos de chamada
+
+**Validação:** `tsc --noEmit` ✓ · `lint` 0 erros (11 warnings pré-existentes) · `build` ✓ · HMR limpo
 
 ---
 

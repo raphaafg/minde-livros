@@ -77,11 +77,12 @@ export function RatingForm({
       </div>
       <Button
         onClick={handleSubmit}
-        disabled={loading || nota < 1 || (comentarioObrigatorio && !comentario.trim())}
+        disabled={nota < 1 || (comentarioObrigatorio && !comentario.trim())}
+        isLoading={loading}
         variant="outline"
         className="w-full"
       >
-        {loading ? "Enviando..." : "Enviar avaliação"}
+        Enviar avaliação
       </Button>
     </div>
   );

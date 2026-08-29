@@ -76,6 +76,11 @@ export default {
           DEFAULT: "hsl(var(--info))",
           foreground: "hsl(var(--info-foreground))",
         },
+        overlay: "hsl(var(--overlay))",
+        status: {
+          purchased: "hsl(var(--status-purchased))",
+          shipped: "hsl(var(--status-shipped))",
+        },
         popover: {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",
@@ -177,8 +182,10 @@ export default {
           from: { opacity: "1", transform: "scale(1)" },
           to: { opacity: "0", transform: "scale(0.98)" },
         },
-        shimmer: {
-          "100%": { transform: "translateX(100%)" },
+        // Pulso mais suave que o `animate-pulse` padrão (que desce até 0.5).
+        skeleton: {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.6" },
         },
       },
       animation: {
@@ -190,7 +197,7 @@ export default {
         "fade-out-down": "fade-out-down var(--duration-fast) var(--ease-in) both",
         "scale-in": "scale-in var(--duration-medium) var(--ease-out) both",
         "scale-out": "scale-out var(--duration-fast) var(--ease-in) both",
-        shimmer: "shimmer 1.6s var(--ease-inout) infinite",
+        skeleton: "skeleton 1.8s var(--ease-inout) infinite",
       },
     },
   },

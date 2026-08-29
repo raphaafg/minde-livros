@@ -355,20 +355,21 @@ export function DonorRequestCard({
           )}
           <Button
             onClick={handleAccept}
-            disabled={loading || !canAccept}
+            disabled={!canAccept}
+            isLoading={loading}
             variant="donate"
             className="w-full"
           >
-            {loading ? "Aceitando..." : "Aceitar Doação"}
+            Aceitar Doação
           </Button>
         </CardFooter>
       )}
 
       {showActions && solicitacao.status === "aceita" && (
         <CardFooter>
-          <Button onClick={handleRegistrarCompra} disabled={loading} className="w-full">
-            <Package className="h-4 w-4 mr-2" />
-            {loading ? "Registrando..." : "Registrar compra"}
+          <Button onClick={handleRegistrarCompra} isLoading={loading} className="w-full">
+            <Package aria-hidden="true" />
+            Registrar compra
           </Button>
         </CardFooter>
       )}
@@ -435,9 +436,9 @@ export function DonorRequestCard({
             </div>
           )}
 
-          <Button onClick={handleRegistrarEnvio} disabled={loading} className="w-full">
-            <Truck className="h-4 w-4 mr-2" />
-            {loading ? "Registrando..." : "Registrar envio"}
+          <Button onClick={handleRegistrarEnvio} isLoading={loading} className="w-full">
+            <Truck aria-hidden="true" />
+            Registrar envio
           </Button>
         </CardFooter>
       )}

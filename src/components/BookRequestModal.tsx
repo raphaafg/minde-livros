@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Calendar, Building2, User, Loader2 } from "lucide-react";
+import { BookOpen, Calendar, Building2, User } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { getErrorMessage } from "@/lib/errors";
@@ -163,9 +163,9 @@ export function BookRequestModal({
               </Button>
               <Button
                 onClick={handleSubmit}
-                disabled={!justificativa.trim() || loading || !profileComplete}
+                disabled={!justificativa.trim() || !profileComplete}
+                isLoading={loading}
               >
-                {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Enviar Solicitação
               </Button>
             </div>

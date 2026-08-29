@@ -18,12 +18,19 @@ export const STATUS_LABELS: Record<SolicitacaoStatus, string> = {
   cancelada: "Cancelada",
 };
 
+/**
+ * Cores derivadas de tokens do design system — a paleta bruta do Tailwind
+ * (`yellow-500`, `blue-500`, …) não se adapta ao tema escuro.
+ *
+ * A cor é redundante por design: o badge sempre exibe o rótulo textual,
+ * então nenhum estado depende exclusivamente de cor para ser compreendido.
+ */
 export const STATUS_COLORS: Record<SolicitacaoStatus, string> = {
-  pendente: "bg-yellow-500/10 text-yellow-600 border-yellow-500/20",
-  aceita: "bg-blue-500/10 text-blue-600 border-blue-500/20",
-  comprada: "bg-purple-500/10 text-purple-600 border-purple-500/20",
-  enviada: "bg-orange-500/10 text-orange-600 border-orange-500/20",
-  entregue: "bg-green-500/10 text-green-600 border-green-500/20",
+  pendente: "bg-warning/10 text-warning border-warning/25",
+  aceita: "bg-info/10 text-info border-info/25",
+  comprada: "bg-status-purchased/10 text-status-purchased border-status-purchased/25",
+  enviada: "bg-status-shipped/10 text-status-shipped border-status-shipped/25",
+  entregue: "bg-success/10 text-success border-success/25",
   cancelada: "bg-muted text-muted-foreground border-border",
 };
 

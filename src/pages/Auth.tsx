@@ -147,8 +147,8 @@ const Auth = () => {
                       required
                     />
                   </div>
-                  <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? "Entrando..." : "Entrar"}
+                  <Button type="submit" className="w-full" isLoading={isLoading}>
+                    Entrar
                   </Button>
                 </form>
               </CardContent>
@@ -239,8 +239,8 @@ const Auth = () => {
                     />
                   </div>
                   
-                  <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? "Cadastrando..." : "Criar Conta"}
+                  <Button type="submit" className="w-full" isLoading={isLoading}>
+                    Criar Conta
                   </Button>
                 </form>
               </CardContent>

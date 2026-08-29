@@ -14,5 +14,11 @@ export function RequestStatusBadge({ status }: RequestStatusBadgeProps) {
   const label = STATUS_LABELS[key] ?? status;
   const color = STATUS_COLORS[key] ?? STATUS_COLORS.cancelada;
 
-  return <Badge className={color}>{label}</Badge>;
+  // `outline` como base para que STATUS_COLORS defina fundo, texto e borda sem
+  // disputar com as cores de uma variante preenchida.
+  return (
+    <Badge variant="outline" className={color}>
+      {label}
+    </Badge>
+  );
 }
