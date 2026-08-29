@@ -105,25 +105,25 @@ const Solicitar = () => {
             )}
 
             {/* Informações importantes */}
-            <Card className="mb-8 border-accent/20 bg-accent/5">
+            <Card className="mb-8 border-highlight/25 bg-highlight/5">
               <CardContent className="p-6">
                 <div className="flex items-start gap-4">
-                  <AlertCircle className="h-6 w-6 text-accent mt-0.5" />
+                  <AlertCircle className="h-6 w-6 text-highlight mt-0.5" />
                   <div>
                     <h3 className="font-semibold text-foreground mb-2">
                       Importante saber antes de solicitar
                     </h3>
                     <ul className="space-y-2 text-sm text-muted-foreground">
                       <li className="flex items-center gap-2">
-                        <span className="w-2 h-2 bg-accent rounded-full" />
+                        <span className="w-2 h-2 bg-highlight rounded-full" />
                         Você pode solicitar apenas 1 livro por mês
                       </li>
                       <li className="flex items-center gap-2">
-                        <span className="w-2 h-2 bg-accent rounded-full" />
+                        <span className="w-2 h-2 bg-highlight rounded-full" />
                         O livro será comprado e enviado por um doador da comunidade
                       </li>
                       <li className="flex items-center gap-2">
-                        <span className="w-2 h-2 bg-accent rounded-full" />
+                        <span className="w-2 h-2 bg-highlight rounded-full" />
                         Você receberá o código de rastreio para acompanhar
                       </li>
                     </ul>

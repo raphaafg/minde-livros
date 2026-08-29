@@ -1,222 +1,314 @@
-# Planejamento — Fase 5 (UI/UX & aparência)
+# Planejamento — Fase 5 (UI/UX, motion e design system)
 
-**Data:** 29/08/2026  
-**Status:** Planejamento aprovado em conversa — aguardando referências visuais do usuário  
+**Data:** 29/08/2026
+**Status:** Bloco 5.0 concluído (29/08/2026) — decisões aprovadas
 **Pré-requisito:** Fase 4 validada (Parte F, 29/08/2026)
+**Diagnóstico:** [`AUDITORIA-UI-UX-FASE-5.md`](AUDITORIA-UI-UX-FASE-5.md)
 
 ---
 
 ## Objetivo
 
-Melhorar **bastante a aparência** e a experiência de uso da plataforma inteira, mantendo shadcn/ui + Tailwind.
+Tratar UI, UX, motion, loading, feedback, performance e acessibilidade como **um único sistema**.
 
-Tom alvo: **moderno e leve** — muito espaço em branco, minimalista, startup educacional, acolhedor (emojis mantidos).
+Estética alvo: moderna, minimalista, premium, silenciosa visualmente — aplicando os **princípios**
+do Apple HIG (clareza, hierarquia, profundidade, continuidade, feedback), sem copiar componentes.
+
+Princípio condutor:
+
+> **Menos elementos, melhor hierarquia, mais refinamento.**
+> Se algo pode ser resolvido com tipografia, spacing ou hierarquia, resolver assim —
+> antes de adicionar borda, sombra, cor ou efeito.
 
 ---
 
-## Fora de escopo (confirmado)
+## Restrições
 
-| Item | Motivo |
+| Regra | Aplicação |
 |---|---|
-| Google Places | ViaCEP only (Fase 4) |
-| Comprovante de residência / CPF | Não agora |
-| Novo design system | Evoluir tokens atuais |
-| Open Library, RN05 automático | Futuro |
+| Preservar lógica de negócio | Nenhuma RPC, RLS ou regra RN alterada |
+| Não reescrever sem necessidade | shadcn/Radix mantidos; evolução via tokens e composição |
+| Incremental | 9 blocos, cada um com lint/build verde |
+| Sem dependência pesada de animação | Motion via CSS/Tailwind — `tailwindcss-animate` já instalado |
+| Reaproveitar o que existe | `next-themes` já instalado; `skeleton.tsx` já existe |
 
 ---
 
-## Decisões de produto (29/08/2026)
+## Decisões de produto já confirmadas
 
 | Tema | Decisão |
 |---|---|
-| **Tom visual** | Moderno, leve, minimalista |
-| **Escopo** | **Todas** as páginas (Home → Admin) |
-| **Hero Home** | Nova imagem gerada por IA — pessoas + livros, organizada, minimalista, agradável |
-| **Emojis** | Manter (personalidade acolhedora) |
-| **Stats Home** | Dados **reais** do banco |
-| **Métricas exibidas** | Total solicitações, consumidores, doadores |
-| **Modo escuro** | Sim, toggle no header |
-| **Padrão tema** | Seguir `prefers-color-scheme` do sistema |
-| **Animações** | Sutis (hover, transições, fade-in leve) |
-| **Navegação** | Links conforme **papel** (visitante / consumidor / doador / admin) |
-| **Auth** | Minimalista — form central, sem imagem lateral |
-| **Cards solicitação** | Manter layout vertical; refinar tipografia, espaçamento, cores |
-| **Ordem de entrega** | **Home primeiro** (impacto imediato), depois shell e demais |
-| **Referências** | Usuário enviará links/screenshots depois |
-| **Tipografia** | SF Pro / San Francisco |
-
-### Nota — SF Pro na web
-
-SF Pro é fonte proprietária Apple. Estratégia proposta:
-
-```css
-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-  "Segoe UI", Inter, system-ui, sans-serif;
-```
-
-- macOS/iOS: SF Pro nativa via system stack
-- Windows/Linux: fallback **Inter** (Google Fonts, open source, visual próximo)
-- Não hospedar arquivos SF Pro sem licença
+| Tom visual | Moderno, minimalista, premium, Apple-like |
+| Escopo | Todas as páginas |
+| Hero Home | Imagem gerada por IA — pessoas + livros, minimalista |
+| Emojis | Manter |
+| Stats Home | Dados reais (total solicitações, consumidores, doadores) |
+| Modo escuro | Sim, padrão = `prefers-color-scheme` |
+| Animações | Sutis |
+| Navegação | Por papel (visitante / consumidor / doador / admin) |
+| Auth | Form central minimalista |
+| Cards solicitação | Layout vertical mantido; refinamento tipográfico |
+| Tipografia | Inter + stack SF Pro nativo |
 
 ---
 
-## Estado atual (baseline)
+## Decisões aprovadas (29/08/2026)
 
-### Design system (`src/index.css`)
+| # | Tema | Decisão |
+|---|---|---|
+| D1 | Fonte Inter | **Self-hosted** via `@fontsource-variable/inter` — sem request externo, sem render-block, coerente com LGPD |
+| D2 | Ordem dos blocos | **Conciliada** — foundation → components → shell → **Home (5.3)** → resto |
+| D3 | Toast | Consolidar em **Sonner**; migrar os ~15 usos de `use-toast` (Bloco 5.4) |
+| D4 | Variantes de botão | Reduzir para 4, mantendo `hero`/`donate`/`request` como **aliases** — migração gradual |
+| D5 | Commits | **Um commit por bloco** |
 
-- Poppins (será substituída/evoluída)
-- Azul #4A90E2, verde #3BB273, amarelo #FFD166
-- Hero gradient, sombras soft
+---
 
-### Dívidas técnicas incluídas na Fase 5
+## Motion system (especificação)
 
-| ID | Item |
-|---|---|
-| UX-01 | `onKeyPress` → `onKeyDown` + `<form>` em Solicitar |
-| UX-03 | Estados de erro visuais padronizados |
-| RNF02 | Acessibilidade revisada |
-| NEW | RPC pública de stats para Home (hoje só `obter_estatisticas_admin`) |
+Derivado do briefing + Apple HIG. Registrado como tokens em `index.css`.
+
+### Durations
+
+| Categoria | Token | Valor |
+|---|---|---|
+| Microinteração | `--duration-micro` | 120ms |
+| Hover / press | `--duration-fast` | 160ms |
+| Dropdown / tooltip / popover | `--duration-medium` | 200ms |
+| Modal / drawer / sheet | `--duration-slow` | 280ms |
+| Transição de página / seção | `--duration-page` | 400ms |
+
+### Easings
+
+| Uso | Token | Curva |
+|---|---|---|
+| Entrada (desacelera) | `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` |
+| Saída (acelera, mais rápida) | `--ease-in` | `cubic-bezier(0.4, 0, 1, 1)` |
+| Transformação padrão | `--ease-inout` | `cubic-bezier(0.4, 0, 0.2, 1)` |
+| Físico (uso restrito) | `--ease-spring` | `cubic-bezier(0.34, 1.4, 0.64, 1)` |
+
+### Regras
+
+- Entrada: `opacity 0→1` + `translateY 6px→0`. Nada "voando pela tela".
+- Saída: ~70% da duração da entrada.
+- Animar apenas `transform` e `opacity`. Nunca `width`/`height`/`top`/`left`.
+- Press: `scale(0.98)` em `--duration-micro`.
+- Hover: **uma** propriedade por vez (background **ou** translateY **ou** border) — não empilhar.
+- `prefers-reduced-motion: reduce` → durations ≈ 0, mantendo mudanças de estado instantâneas.
 
 ---
 
 ## Blocos de entrega
 
-Ordem aprovada: **Home → Shell → Core → Restante**
+### Bloco 5.0 — Foundation: tokens ✅ concluído (29/08/2026)
 
-### Bloco 5.1 — Home (prioridade 1)
+**Entrega:** base sobre a qual todo o resto é construído.
 
-**Objetivo:** primeira impressão “uau”, moderna e minimalista.
+1. Tipografia: Inter + stack `-apple-system` / SF Pro; remover `@import` de Poppins
+2. Escala tipográfica com `letter-spacing` negativo em headings (−0.01em a −0.03em)
+3. Pesos: 400 conteúdo · 500 labels/ações · 600 títulos · 700 excepcional
+4. Cores: paleta refinada + **dark mode com identidade da marca** (corrige C1)
+5. Semânticos: `success`, `warning`, `info` além de `destructive`
+6. Spacing: escala 4/8/12/16/20/24/32/40/48/64
+7. Radius: input/button 10px · card 14px · modal 20px
+8. Sombras quase imperceptíveis (substitui as azuis de 25–40% de opacidade)
+9. Motion tokens (tabela acima) + `prefers-reduced-motion` global
+10. Blur e z-index tokenizados
+11. **Corrige C2** — remove o `transition-smooth` no-op
 
-1. Gerar/selecionar imagem hero IA (pessoas + livros, estilo flat/3D soft)
-2. Redesenhar hero: tipografia escala, whitespace, CTAs
-3. Seção “3 passos” refinada
-4. Stats reais via nova RPC `obter_estatisticas_publicas()` (sem auth admin)
-5. Animações sutis (fade-in seções)
+**Arquivos:** `src/index.css`, `tailwind.config.ts`, `src/main.tsx`, `src/components/ui/button.tsx`,
+`src/pages/Solicitar.tsx`, `src/components/DonorDashboard.tsx`
 
-**Arquivos:** `Index.tsx`, `src/assets/`, migration RPC stats, `src/services/stats.ts`
+#### Achado adicional durante a implementação — semântica de `--accent`
 
----
+No shadcn/ui, `--accent` é a **superfície neutra de hover/seleção**, consumida por
+`button` (ghost/outline), `select`, `dropdown-menu`, `command`, `calendar`, `menubar`,
+`context-menu`, `navigation-menu` e `toggle` — **61 usos em 10 componentes**.
 
-### Bloco 5.2 — Shell global (tokens + nav + dark)
+O projeto havia sobrescrito esse token com o amarelo da marca (`44 100% 70%`). Consequência:
+todo hover de item de dropdown, select, calendário e botão ghost ficava **amarelo**.
 
-**Objetivo:** base visual consistente para todas as páginas.
+Correção aplicada:
 
-1. Atualizar `index.css` — tokens, tipografia SF stack, dark mode refinado
-2. Header: nav por papel; toggle tema claro/escuro/sistema
-3. Footer institucional enriquecido
-4. Componentes: `PageHeader`, `Section`, `EmptyState`, `ErrorState`
+- `--accent` voltou ao papel neutro → corrige os 61 usos de uma vez
+- o amarelo da marca passou para `--highlight` / `--highlight-foreground`
+- os 7 usos que queriam de fato o amarelo foram migrados para `highlight`
+  (variante `hero` do botão, `Solicitar.tsx` ×5, `DonorDashboard.tsx` ×1)
 
-**Arquivos:** `index.css`, `Header.tsx`, `Footer.tsx`, novos em `components/layout/`
+Sem mudança visual intencional nesses 7 pontos — é renomeação de token. O refinamento
+semântico (ex.: "Concluídas" deveria usar `success`, não amarelo) fica para os Blocos 5.6/5.7.
 
----
+#### Contraste verificado
 
-### Bloco 5.3 — Auth minimalista
+| Par | Razão | WCAG |
+|---|---|---|
+| `primary` + branco (claro) | ≈5,1:1 | AA ✓ |
+| `secondary` + branco (claro) | ≈4,6:1 | AA ✓ |
+| `primary` + texto escuro (escuro) | ≈6,5:1 | AA ✓ |
 
-1. Layout central card/form
-2. Visual alinhado aos tokens novos
-3. Estados loading/erro
+No tema escuro o texto do botão primário **inverte para escuro**: branco sobre azul claro
+ficaria em ≈2,6:1. A marca continua azul nos dois temas.
 
-**Arquivos:** `Auth.tsx`
+#### Correções de bug incluídas
 
----
+- **C2** — removido o `transition-smooth` morto e o mapeamento inválido em `tailwind.config.ts`
+- **`--input`** valia `0 0% 96%` mas é usado como **cor de borda** dos campos (`border-input`),
+  deixando os inputs praticamente sem borda; agora `220 14% 87%`
+- `--hero-gradient` foi preservado e retonalizado — 6 páginas dependem de `bg-hero-gradient`
+  e perderiam o fundo, tornando o texto branco invisível
 
-### Bloco 5.4 — Fluxos core (Solicitar + Doar)
+**Validação:** `npm run lint` 0 erros (11 warnings pré-existentes) · `npm run build` ✓ ·
+HMR sem erros · Inter resolvida como `Inter Variable` no CSS gerado (subset latin ≈48 kB,
+carregado por `unicode-range`)
 
-1. UX-01: busca em `<form>` + `onKeyDown`
-2. Resultados de livro com cards preview melhorados
-3. Abas Doar mais legíveis; filtros visuais
-4. Empty states ilustrados
-
-**Arquivos:** `Solicitar.tsx`, `Doar.tsx`, componentes de busca
-
----
-
-### Bloco 5.5 — Cards de solicitação
-
-1. Refinar `ConsumerRequestCard` + `DonorRequestCard`
-2. Status badge + hierarquia visual
-3. Timeline consumidor (opcional leve, sem stepper pesado)
-
-**Arquivos:** cards + `RequestStatusBadge.tsx`
-
----
-
-### Bloco 5.6 — Perfil + Minhas Solicitações
-
-1. Form endereço ViaCEP mais guiado (steps visuais)
-2. Dashboard consumidor com cards métricas alinhados ao RF10
-3. RN04 banner mais claro
-
-**Arquivos:** `Perfil.tsx`, `MinhasSolicitacoes.tsx`, `ConsumerDashboard.tsx`
+**Risco:** baixo — mudança de tokens, sem alterar lógica
 
 ---
 
-### Bloco 5.7 — Institucional (Como Funciona + Contato)
+### Bloco 5.1 — Base components
 
-1. Layout consistente com Home
-2. Contato com feedback visual
+1. `Button` — hierarquia primary/secondary/ghost/destructive; estados default/hover/pressed/focus/disabled/**loading**
+   - Prop `isLoading` que **preserva largura e altura** (corrige C4)
+2. `Input` / `Textarea` / `Select` — estados idle/hover/focus/filled/disabled/error/success
+3. `Card` — borda sutil, sem sombra pesada, sem card-dentro-de-card
+4. `Badge` + `RequestStatusBadge` — migrar `STATUS_COLORS` para tokens semânticos
+5. `Skeleton` — animação sutil
+6. **Novos:** `EmptyState`, `ErrorState` (com retry), `PageHeader`, `Section`, `StatCard`, `Spinner`
 
-**Arquivos:** `ComoFunciona.tsx`, `Contato.tsx`
-
----
-
-### Bloco 5.8 — Admin (polish leve)
-
-1. Densidade reduzida; tabelas/cards mais legíveis
-2. Sem mudar funcionalidade
-
-**Arquivos:** `Admin.tsx`, painéis admin
+**Arquivos:** `src/components/ui/*`, novos em `src/components/common/`
+**Risco:** médio — `Button` é usado em toda parte; aliases evitam quebra
 
 ---
 
-### Bloco 5.9 — Acessibilidade + validação
+### Bloco 5.2 — Shell e navegação
 
-1. UX-03 error states em todas as páginas async
-2. Lighthouse/axe nas páginas principais
-3. Mobile pass página a página
-4. Documentação Parte G
+1. `ThemeProvider` (next-themes) em `App.tsx` + toggle claro/escuro/sistema
+2. `Header` — nav por papel, material translúcido sutil (`backdrop-blur`), drawer mobile acessível
+3. `Footer` — hierarquia e `aria-label` nos links sociais (corrige A7)
+4. Corrige A6 (botões só-ícone sem rótulo)
+
+**Arquivos:** `App.tsx`, `Header.tsx`, `Footer.tsx`, novo `ThemeToggle.tsx`
 
 ---
 
-## Backend necessário (Fase 5)
+### Bloco 5.3 — Home
 
-### `obter_estatisticas_publicas()`
+1. Imagem hero gerada por IA (pessoas + livros), em formato moderno e otimizada
+2. Hero redesenhado: hierarquia tipográfica, espaço negativo, CTA único dominante
+3. Seção "3 passos" refinada
+4. **Stats reais** via nova RPC `obter_estatisticas_publicas()`
+5. Entrada de seções com fade + translateY sutil
 
-Retorno sugerido (sem dados sensíveis):
+**Arquivos:** `Index.tsx`, `src/assets/`, migration da RPC, `src/services/stats.ts`
+**Backend:** ver §RPC pública
+
+---
+
+### Bloco 5.4 — Feedback states
+
+1. Consolidar sistema de toast (D3)
+2. Substituir os **4 loaders full-screen** por skeletons que espelham o layout real (corrige C3)
+3. Loading progressivo: shell → header → dados principais → widgets secundários
+4. `ErrorState` com retry nos 15 pontos que hoje só emitem toast (corrige C5)
+5. Corrigir o empty state enganoso de `MinhasSolicitacoes.tsx` L115
+6. Corrigir o erro silencioso de `Doar.tsx` L38
+7. Optimistic UI onde é seguro (bloquear/desbloquear conta, filtros)
+
+---
+
+### Bloco 5.5 — Formulários
+
+1. UX-01: `<form onSubmit>` + `onKeyDown` na busca (corrige A1, A2)
+2. `Contato.tsx` — `onSubmit` real ou `type="button"` (corrige A3)
+3. Labels e `aria-label` faltantes (corrige A4, A5)
+4. `focus-visible` em `RatingForm` (corrige A8)
+5. Erros de validação com entrada suave, sem salto de layout
+6. Telas: `Auth`, `Perfil`, `Contato`, `BookRequestModal`, `RatingForm`, form de envio do `DonorRequestCard`
+
+---
+
+### Bloco 5.6 — Cards e listas
+
+1. `ConsumerRequestCard` / `DonorRequestCard` — hierarquia tipográfica, densidade, hover sutil
+2. `BookSearchCard` — proporção de capa, `loading="lazy"`, dimensões explícitas
+3. Painéis Admin — reduzir densidade, `min-w` fixos, tabs aninhadas
+4. Listas com entrada escalonada discreta
+
+---
+
+### Bloco 5.7 — Páginas restantes
+
+`Solicitar` · `Doar` · `MinhasSolicitacoes` · `Perfil` · `ComoFunciona` · `Contato` · `Admin` · `NotFound`
+
+Inclui: headings responsivos (10 ocorrências), grids mobile, hierarquia por página.
+
+---
+
+### Bloco 5.8 — Performance
+
+1. `React.lazy` + `Suspense` nas 10 rotas
+2. Lazy nos painéis Admin por aba
+3. Imagem hero otimizada + `loading="lazy"` + `width`/`height` em todas as `<img>`
+4. Verificar bundle (hoje 714 kB) e imagem (hoje 1,8 MB)
+
+---
+
+### Bloco 5.9 — Polish 1%
+
+Segunda passagem só de detalhe: alinhamentos, spacing, hover, focus, durações,
+skeletons, consistência entre telas, `prefers-reduced-motion`, navegação por teclado,
+contraste, console limpo, layout shift.
+
+Documentação: Parte G.
+
+---
+
+## Checklist por bloco
+
+Ao final de **cada** bloco:
+
+1. Revisão visual
+2. Busca por inconsistências com blocos anteriores
+3. Estados loading / error / empty
+4. Responsividade (mobile / tablet / desktop / large)
+5. Navegação por teclado
+6. `prefers-reduced-motion`
+7. Console sem erros
+8. Layout shift
+9. Revisão das animações
+10. Simplificar o que ficou visualmente excessivo
+11. `npm run lint` + `npm run build`
+
+---
+
+## RPC pública para stats da Home
 
 ```json
-{
-  "total_solicitacoes": 42,
-  "total_consumidores": 18,
-  "total_doadores": 12
-}
+{ "total_solicitacoes": 42, "total_consumidores": 18, "total_doadores": 12 }
 ```
 
-- `SECURITY DEFINER`, sem exigir admin
-- Apenas agregados — sem PII
-- Reutiliza lógica de `obter_estatisticas_admin()` parcialmente
+- `SECURITY DEFINER`, `stable`, **sem** exigir admin
+- Apenas agregados — nenhum dado pessoal
+- Não reutiliza `obter_estatisticas_admin()` (que exige `is_admin`)
+- Migration própria no Bloco 5.3
 
 ---
 
-## Critério “Fase 5 concluída”
+## Critério "Fase 5 concluída"
 
-- [ ] Home redesenhada com imagem IA + stats reais
-- [ ] Dark mode funcional (prefers-color-scheme + toggle)
-- [ ] Nav por papel em todas as viewport
-- [ ] Todas as páginas com visual consistente
-- [ ] Cards refinados; Auth minimalista
-- [ ] UX-01, UX-03 resolvidos
-- [ ] Acessibilidade revisada
+- [ ] Tokens completos (typography, color, spacing, radius, motion, blur, z-index)
+- [ ] Dark mode com identidade da marca, padrão = sistema
+- [ ] Hierarquia de botões consistente, loading sem layout shift
+- [ ] Skeletons no lugar dos loaders full-screen
+- [ ] `EmptyState` / `ErrorState` reutilizáveis, com retry
+- [ ] Toast unificado
+- [ ] Motion system aplicado, respeitando `prefers-reduced-motion`
+- [ ] A1–A9 corrigidos
+- [ ] Headings e grids responsivos
+- [ ] Rotas com lazy loading; hero otimizado
+- [ ] Home com stats reais
+- [ ] `npm run lint` + `build` verdes
 - [ ] Parte G documentada
-
----
-
-## Próximos passos imediatos
-
-1. **Usuário:** enviar referências visuais (links/screenshots)
-2. **Implementar Bloco 5.1:** hero + stats reais + polish Home
-3. Commit docs Parte F (se ainda não commitado)
-4. Iterar bloco a bloco com validação visual
 
 ---
 
@@ -224,7 +316,7 @@ Retorno sugerido (sem dados sensíveis):
 
 | Requisito | Fase 5 |
 |---|---|
-| RNF02 | Acessibilidade + responsivo |
+| RNF02 — responsivo e acessível | Objetivo principal |
 | RF10 (extensão) | Stats públicas na Home |
-| NEW RF-UI | Polish visual plataforma |
-| UX-01, UX-03 | Correções |
+| UX-01, UX-03 | Corrigidos nos Blocos 5.5 e 5.4 |
+| NEW RF-UI | Design system consolidado |

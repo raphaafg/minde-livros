@@ -1,109 +1,189 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* =============================================================================
+   MINDÊ LIVROS — Design tokens (Fase 5, Bloco 5.0)
+
+   Princípio: hierarquia por tipografia e espaço antes de borda, sombra ou cor.
+   Todas as cores em HSL sem wrapper, para permitir `hsl(var(--token) / alpha)`.
+
+   NOTA SOBRE `--accent`:
+   No shadcn/ui, `--accent` é a *superfície neutra de hover* — consumida por
+   button(ghost/outline), select, dropdown-menu, command, calendar, menubar,
+   context-menu, navigation-menu e toggle (61 usos). Antes da Fase 5 este token
+   guardava o amarelo da marca, o que pintava todo hover de amarelo.
+   O amarelo passou a viver em `--highlight`; `--accent` voltou ao papel neutro.
+   ========================================================================== */
 
 @layer base {
   :root {
-    /* MINDÊ LIVROS Design System */
+    /* --- Superfícies ------------------------------------------------------ */
     --background: 0 0% 100%;
-    --foreground: 0 0% 9%;
+    --foreground: 222 20% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 9%;
+    --card-foreground: 222 20% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
+    --popover-foreground: 222 20% 11%;
 
-    /* Primary: Azul claro (#4A90E2) - confiança e educação */
-    --primary: 214 71% 58%;
+    --muted: 220 16% 96%;
+    --muted-foreground: 220 9% 42%;
+
+    /* Superfície neutra de hover/seleção (semântica shadcn) */
+    --accent: 220 14% 94%;
+    --accent-foreground: 222 20% 11%;
+
+    /* --- Marca ------------------------------------------------------------ */
+    /* Azul MINDÊ — aprofundado para atingir AA (≈5,1:1) com texto branco */
+    --primary: 214 80% 47%;
     --primary-foreground: 0 0% 100%;
 
-    /* Secondary: Verde esmeralda (#3BB273) - solidariedade */
-    --secondary: 146 50% 47%;
+    /* Verde solidariedade — aprofundado para AA (≈4,6:1) */
+    --secondary: 152 56% 33%;
     --secondary-foreground: 0 0% 100%;
 
-    /* Neutral colors */
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 45%;
+    /* Amarelo de destaque — sempre com texto escuro */
+    --highlight: 42 94% 55%;
+    --highlight-foreground: 30 50% 12%;
 
-    /* Accent: Amarelo (#FFD166) - destaque e CTAs */
-    --accent: 44 100% 70%;
-    --accent-foreground: 0 0% 9%;
+    /* --- Semânticos ------------------------------------------------------- */
+    --success: 152 56% 33%;
+    --success-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
+    --warning: 35 92% 42%;
+    --warning-foreground: 0 0% 100%;
 
-    --border: 0 0% 90%;
-    --input: 0 0% 96%;
-    --ring: 214 71% 58%;
+    --info: 214 80% 47%;
+    --info-foreground: 0 0% 100%;
 
-    --radius: 0.5rem;
+    --destructive: 0 70% 45%;
+    --destructive-foreground: 0 0% 100%;
 
-    /* Custom design tokens */
-    --hero-gradient: linear-gradient(135deg, hsl(214 71% 58%), hsl(214 71% 68%));
-    --shadow-soft: 0 4px 20px -4px hsl(214 71% 58% / 0.25);
-    --shadow-hover: 0 8px 30px -6px hsl(214 71% 58% / 0.4);
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* --- Gradientes ------------------------------------------------------- */
+    /* Consumido por `bg-hero-gradient` nos heros de 6 páginas.
+       Redesenho dos heros acontece nos Blocos 5.3 e 5.7. */
+    --hero-gradient: linear-gradient(135deg, hsl(214 82% 43%) 0%, hsl(211 76% 54%) 100%);
 
-    --sidebar-background: 0 0% 98%;
+    /* --- Traços ----------------------------------------------------------- */
+    --border: 220 14% 91%;
+    /* `--input` é usado como COR DE BORDA dos campos (border-input).
+       Antes valia 0 0% 96%, o que deixava os inputs sem borda visível. */
+    --input: 220 14% 87%;
+    --ring: 214 80% 47%;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
+    /* --- Raio ------------------------------------------------------------- */
+    /* Base 12px: rounded-md=10 (inputs/botões), rounded-lg=12,
+       rounded-xl=16 (cards), rounded-2xl=20 (modais/painéis). */
+    --radius: 0.75rem;
 
-    --sidebar-primary: 240 5.9% 10%;
+    /* --- Elevação --------------------------------------------------------- */
+    /* Profundidade quase imperceptível: borda sutil faz o trabalho pesado. */
+    --shadow-xs: 0 1px 2px 0 hsl(222 24% 10% / 0.04);
+    --shadow-sm: 0 1px 3px 0 hsl(222 24% 10% / 0.06), 0 1px 2px -1px hsl(222 24% 10% / 0.04);
+    --shadow-md: 0 4px 12px -2px hsl(222 24% 10% / 0.07), 0 2px 4px -2px hsl(222 24% 10% / 0.04);
+    --shadow-lg: 0 12px 32px -8px hsl(222 24% 10% / 0.1), 0 4px 8px -4px hsl(222 24% 10% / 0.05);
+    --shadow-xl: 0 24px 56px -16px hsl(222 24% 10% / 0.14), 0 8px 16px -8px hsl(222 24% 10% / 0.06);
 
-    --sidebar-primary-foreground: 0 0% 98%;
+    /* --- Motion ----------------------------------------------------------- */
+    --duration-micro: 120ms;
+    --duration-fast: 160ms;
+    --duration-medium: 200ms;
+    --duration-slow: 280ms;
+    --duration-page: 400ms;
 
-    --sidebar-accent: 240 4.8% 95.9%;
+    /* Entrada desacelera; saída acelera e é mais curta. */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 
-    --sidebar-accent-foreground: 240 5.9% 10%;
+    /* --- Blur ------------------------------------------------------------- */
+    --blur-subtle: 8px;
+    --blur-panel: 16px;
+    --blur-overlay: 24px;
 
-    --sidebar-border: 220 13% 91%;
+    /* --- Camadas ---------------------------------------------------------- */
+    --z-base: 0;
+    --z-sticky: 10;
+    --z-header: 40;
+    --z-overlay: 50;
+    --z-modal: 60;
+    --z-toast: 70;
 
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* --- Sidebar (shadcn) ------------------------------------------------- */
+    --sidebar-background: 220 16% 98%;
+    --sidebar-foreground: 222 16% 26%;
+    --sidebar-primary: 214 80% 47%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 14% 94%;
+    --sidebar-accent-foreground: 222 20% 11%;
+    --sidebar-border: 220 14% 91%;
+    --sidebar-ring: 214 80% 47%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /* Preto azulado em vez de preto puro — reduz vibração de contraste. */
+    --background: 222 20% 8%;
+    --foreground: 220 14% 96%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 222 18% 11%;
+    --card-foreground: 220 14% 96%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 222 18% 12%;
+    --popover-foreground: 220 14% 96%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --muted: 222 15% 16%;
+    --muted-foreground: 220 10% 66%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --accent: 222 15% 19%;
+    --accent-foreground: 220 14% 96%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    /* A marca continua azul no escuro. O texto do botão inverte para
+       manter AA (≈6,5:1), já que branco sobre azul claro falharia. */
+    --primary: 214 88% 64%;
+    --primary-foreground: 222 40% 10%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --secondary: 152 48% 46%;
+    --secondary-foreground: 222 40% 10%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --highlight: 42 92% 60%;
+    --highlight-foreground: 30 50% 12%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --success: 152 48% 46%;
+    --success-foreground: 222 40% 10%;
+
+    --warning: 38 90% 58%;
+    --warning-foreground: 222 40% 10%;
+
+    --info: 214 88% 64%;
+    --info-foreground: 222 40% 10%;
+
+    --destructive: 0 62% 52%;
+    --destructive-foreground: 0 0% 100%;
+
+    --hero-gradient: linear-gradient(135deg, hsl(215 60% 20%) 0%, hsl(212 52% 30%) 100%);
+
+    --border: 222 14% 20%;
+    --input: 222 14% 25%;
+    --ring: 214 88% 64%;
+
+    /* No escuro a sombra precisa de mais opacidade para existir. */
+    --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.24);
+    --shadow-sm: 0 1px 3px 0 hsl(0 0% 0% / 0.3), 0 1px 2px -1px hsl(0 0% 0% / 0.24);
+    --shadow-md: 0 4px 12px -2px hsl(0 0% 0% / 0.36), 0 2px 4px -2px hsl(0 0% 0% / 0.24);
+    --shadow-lg: 0 12px 32px -8px hsl(0 0% 0% / 0.44), 0 4px 8px -4px hsl(0 0% 0% / 0.28);
+    --shadow-xl: 0 24px 56px -16px hsl(0 0% 0% / 0.52), 0 8px 16px -8px hsl(0 0% 0% / 0.32);
+
+    --sidebar-background: 222 18% 10%;
+    --sidebar-foreground: 220 14% 92%;
+    --sidebar-primary: 214 88% 64%;
+    --sidebar-primary-foreground: 222 40% 10%;
+    --sidebar-accent: 222 15% 19%;
+    --sidebar-accent-foreground: 220 14% 96%;
+    --sidebar-border: 222 14% 20%;
+    --sidebar-ring: 214 88% 64%;
   }
 }
 
@@ -112,7 +192,80 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Hierarquia começa na tipografia: headings mais densos, nunca "esticados". */
+  h1 {
+    letter-spacing: -0.03em;
+  }
+
+  h2 {
+    letter-spacing: -0.022em;
+  }
+
+  h3,
+  h4 {
+    letter-spacing: -0.015em;
+  }
+
+  h5,
+  h6 {
+    letter-spacing: -0.01em;
+  }
+
+  /* Números alinham em colunas (métricas, contadores, tabelas). */
+  .tabular-figures {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Foco visível e consistente, sem depender de cada componente. */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  /* Texto longo não deve ocupar largura excessiva. */
+  .measure {
+    max-width: 68ch;
+  }
+}
+
+/* =============================================================================
+   prefers-reduced-motion
+
+   Neutraliza durações mantendo as mudanças de estado — o usuário continua
+   recebendo o feedback, só que instantâneo.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-micro: 1ms;
+    --duration-fast: 1ms;
+    --duration-medium: 1ms;
+    --duration-slow: 1ms;
+    --duration-page: 1ms;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
 }

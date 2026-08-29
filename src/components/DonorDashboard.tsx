@@ -75,7 +75,7 @@ export function DonorDashboard({ userId }: { userId: string }) {
       title: "Concluídas",
       value: stats.concluidas,
       icon: CheckCircle,
-      color: "text-accent"
+      color: "text-highlight"
     },
     {
       title: "Disponíveis",
