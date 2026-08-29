@@ -49,9 +49,9 @@ export function ConsumerDashboard({ userId }: { userId: string }) {
 
   const cards = [
     { title: "Total", value: stats.total, icon: BookOpen, color: "text-primary" },
-    { title: "Pendentes", value: stats.pendentes, icon: Clock, color: "text-yellow-600" },
+    { title: "Pendentes", value: stats.pendentes, icon: Clock, color: "text-warning" },
     { title: "Em andamento", value: stats.emAndamento, icon: Package, color: "text-secondary" },
-    { title: "Entregues", value: stats.entregues, icon: CheckCircle, color: "text-green-600" },
+    { title: "Entregues", value: stats.entregues, icon: CheckCircle, color: "text-success" },
   ];
 
   return (

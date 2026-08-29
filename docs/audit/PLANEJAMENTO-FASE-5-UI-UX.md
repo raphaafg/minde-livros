@@ -226,14 +226,70 @@ seriam abstração especulativa. Ficam para o Bloco 5.7, onde o padrão real apa
 
 ---
 
-### Bloco 5.2 — Shell e navegação
+### Bloco 5.2 — Shell e navegação ✅ concluído (29/08/2026)
 
-1. `ThemeProvider` (next-themes) em `App.tsx` + toggle claro/escuro/sistema
-2. `Header` — nav por papel, material translúcido sutil (`backdrop-blur`), drawer mobile acessível
-3. `Footer` — hierarquia e `aria-label` nos links sociais (corrige A7)
-4. Corrige A6 (botões só-ícone sem rótulo)
+#### Tema
 
-**Arquivos:** `App.tsx`, `Header.tsx`, `Footer.tsx`, novo `ThemeToggle.tsx`
+`ThemeProvider` do `next-themes` (já instalado, antes usado só pelo Sonner) montado em
+`App.tsx` com `defaultTheme="system"` e `enableSystem`. Até aqui a classe `.dark` **nunca**
+era aplicada — o tema escuro do Bloco 5.0 existia mas era inalcançável.
+
+`disableTransitionOnChange` evita que todos os elementos animem juntos na troca: a mudança
+deve ser instantânea, não uma onda percorrendo a tela.
+
+`ThemeToggle` oferece Claro / Escuro / Sistema. No primeiro render o tema resolvido ainda
+é desconhecido, então o componente reserva a caixa de 36px para o header não deslocar.
+
+Efeito colateral positivo: o Sonner já lia `useTheme()` e passa a acompanhar o tema sozinho.
+
+#### Navegação por papel
+
+Os 8 itens apareciam para todo mundo — um doador via "Minhas Solicitações", um visitante
+via áreas que exigem login. Agora:
+
+| Papel | Itens na barra |
+|---|---|
+| Visitante | Home · Como Funciona · Solicitar Livro · Doar Livro · Contato |
+| Consumidor | Home · Como Funciona · Solicitar Livro · Minhas Solicitações · Contato |
+| Doador | Home · Como Funciona · Doar Livro · Contato |
+
+"Meu Perfil", "Administração" e "Sair" saíram da barra para um menu de conta.
+Enquanto o perfil carrega, só os itens independentes de papel são exibidos.
+
+#### Acessibilidade
+
+- Menu mobile virou `Sheet` (Radix Dialog): ganha focus trap, fechamento por ESC e clique
+  fora — a `div` anterior não tinha nenhum desses comportamentos
+- `aria-label` no botão do menu e no toggle de tema (corrige A6 parcialmente)
+- `aria-label` nos links sociais do rodapé (corrige A7)
+- `aria-current="page"` no item ativo
+- `aria-label` nas duas `<nav>`
+
+#### Refinamentos
+
+- Material translúcido real: `bg-background/72` + `backdrop-blur-panel`. Antes era
+  `bg-background/95` com `backdrop-blur-sm`, opaco demais para o blur aparecer
+- `z-header` (40) em vez de `z-50`, que empatava com o overlay dos diálogos
+- Estado ativo por peso tipográfico e cor de texto, não por cor de marca
+- Logo: removido o ícone `BookOpen`, que duplicava o emoji 📚 ao lado do wordmark
+- Rodapé: hovers `hover:text-green-500`/`pink-500`/`blue-500` (paleta bruta, sem adaptação
+  ao tema) trocados por `hover:text-foreground`; ano do copyright deixou de ser fixo em 2024
+
+#### Correções de contraste expostas pelo tema escuro
+
+Ativar o tema escuro tornou visíveis tons `-600` que ficariam ilegíveis sobre fundo escuro:
+
+- `ConsumerDashboard.tsx` — `text-yellow-600` → `text-warning`, `text-green-600` → `text-success`
+- `Perfil.tsx` — alerta de perfil completo e confirmação do CEP → tokens `success`
+
+Casos remanescentes (`Contato.tsx`, `RatingForm.tsx`) usam tons `-400`/`-500` que funcionam
+nos dois temas; ficam para o Bloco 5.7.
+
+**Arquivos:** `App.tsx`, `Header.tsx`, `Footer.tsx`, `ThemeToggle.tsx` (novo),
+`ConsumerDashboard.tsx`, `Perfil.tsx`
+
+**Validação:** `tsc --noEmit` ✓ · `lint` 0 erros · `build` ✓ (bundle +29 kB por Sheet e
+DropdownMenu no header; code splitting no Bloco 5.8)
 
 ---
 

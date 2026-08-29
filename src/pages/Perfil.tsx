@@ -171,8 +171,8 @@ const Perfil = () => {
           )}
 
           {isComplete && (
-            <Alert className="mb-6 border-green-500/30 bg-green-500/5">
-              <CheckCircle2 className="h-4 w-4 text-green-600" />
+            <Alert className="mb-6 border-success/30 bg-success/5">
+              <CheckCircle2 className="h-4 w-4 text-success" />
               <AlertTitle>Perfil completo</AlertTitle>
               <AlertDescription>
                 Você pode solicitar e participar de doações normalmente.
@@ -234,7 +234,7 @@ const Perfil = () => {
                       </Button>
                     </div>
                     {cepValidado && (
-                      <p className="text-xs text-green-600 flex items-center gap-1">
+                      <p className="text-xs text-success flex items-center gap-1">
                         <CheckCircle2 className="h-3 w-3" />
                         CEP validado via ViaCEP
                       </p>
