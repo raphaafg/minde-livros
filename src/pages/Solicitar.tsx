@@ -9,12 +9,15 @@ import { useGoogleBooks, type BookSearchResult } from "@/hooks/useGoogleBooks";
 import { BookSearchCard } from "@/components/BookSearchCard";
 import { BookRequestModal } from "@/components/BookRequestModal";
 import { useAuth } from "@/hooks/useAuth";
-import { useNavigate } from "react-router-dom";
+import { useProfile } from "@/hooks/useProfile";
+import { useNavigate, Link } from "react-router-dom";
 import { toast } from "sonner";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const Solicitar = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
+  const { isComplete, loading: profileLoading } = useProfile(user?.id);
   const { books, loading, error, searchBooks, clearResults } = useGoogleBooks();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBook, setSelectedBook] = useState<BookSearchResult | null>(null);
@@ -40,6 +43,11 @@ const Solicitar = () => {
   };
 
   const handleBookSelect = (book: BookSearchResult) => {
+    if (!isComplete) {
+      toast.error("Complete seu perfil antes de solicitar um livro.");
+      navigate("/perfil");
+      return;
+    }
     setSelectedBook(book);
     setIsModalOpen(true);
   };
@@ -49,7 +57,7 @@ const Solicitar = () => {
     setSearchQuery("");
   };
 
-  if (authLoading) {
+  if (authLoading || profileLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin" />
@@ -81,6 +89,21 @@ const Solicitar = () => {
         <section className="py-20">
           <div className="container mx-auto px-4 max-w-4xl">
             
+            {!isComplete && (
+              <Alert className="mb-8 border-amber-500/30 bg-amber-500/5">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Perfil incompleto (RN04)</AlertTitle>
+                <AlertDescription className="space-y-2">
+                  <p>
+                    Preencha nome, telefone e endereço antes de solicitar um livro.
+                  </p>
+                  <Button variant="outline" size="sm" asChild>
+                    <Link to="/perfil">Completar perfil</Link>
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            )}
+
             {/* Informações importantes */}
             <Card className="mb-8 border-accent/20 bg-accent/5">
               <CardContent className="p-6">
@@ -126,7 +149,7 @@ const Solicitar = () => {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyPress={handleKeyPress}
                   />
-                  <Button onClick={handleSearch} disabled={loading || !searchQuery.trim()}>
+                  <Button onClick={handleSearch} disabled={loading || !searchQuery.trim() || !isComplete}>
                     {loading ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
@@ -193,6 +216,7 @@ const Solicitar = () => {
       <BookRequestModal
         book={selectedBook}
         isOpen={isModalOpen}
+        profileComplete={isComplete}
         onClose={() => {
           setIsModalOpen(false);
           setSelectedBook(null);

@@ -1,0 +1,273 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
+import { updateProfile } from "@/services/profiles";
+import { perfilFormSchema, type PerfilFormValues } from "@/lib/perfil-schema";
+import { ESTADOS_BR, parseEndereco } from "@/types/perfil";
+import { getErrorMessage } from "@/lib/errors";
+import { toast } from "@/hooks/use-toast";
+import { User, MapPin, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+
+const Perfil = () => {
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const { profile, loading, isComplete, reload } = useProfile(user?.id);
+
+  const form = useForm<PerfilFormValues>({
+    resolver: zodResolver(perfilFormSchema),
+    defaultValues: {
+      nome_completo: "",
+      telefone: "",
+      endereco: {
+        logradouro: "",
+        numero: "",
+        complemento: "",
+        bairro: "",
+        cidade: "",
+        estado: "SP",
+        cep: "",
+      },
+    },
+  });
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate("/auth");
+    }
+  }, [user, authLoading, navigate]);
+
+  useEffect(() => {
+    if (!profile) return;
+    const endereco = parseEndereco(profile.endereco);
+    form.reset({
+      nome_completo: profile.nome_completo ?? "",
+      telefone: profile.telefone ?? "",
+      endereco: {
+        logradouro: endereco?.logradouro ?? "",
+        numero: endereco?.numero ?? "",
+        complemento: endereco?.complemento ?? "",
+        bairro: endereco?.bairro ?? "",
+        cidade: endereco?.cidade ?? "",
+        estado: (endereco?.estado as PerfilFormValues["endereco"]["estado"]) ?? "SP",
+        cep: endereco?.cep ?? "",
+      },
+    });
+  }, [profile, form]);
+
+  const onSubmit = async (values: PerfilFormValues) => {
+    if (!user) return;
+    try {
+      await updateProfile(user.id, values);
+      await reload();
+      toast({
+        title: "Perfil salvo!",
+        description: isComplete
+          ? "Suas informações foram atualizadas."
+          : "Perfil completo! Agora você pode solicitar ou doar livros.",
+      });
+    } catch (error) {
+      toast({
+        title: "Erro ao salvar",
+        description: getErrorMessage(error, "Não foi possível salvar o perfil."),
+        variant: "destructive",
+      });
+    }
+  };
+
+  if (authLoading || loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) return null;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <div className="pt-16 pb-12">
+        <div className="container mx-auto px-4 max-w-2xl py-12">
+          <div className="text-center mb-8">
+            <User className="h-12 w-12 mx-auto mb-4 text-primary" />
+            <h1 className="text-3xl font-bold">Meu Perfil</h1>
+            <p className="text-muted-foreground mt-2">
+              Dados necessários para solicitar ou receber livros
+            </p>
+          </div>
+
+          {!isComplete && (
+            <Alert className="mb-6 border-amber-500/30 bg-amber-500/5">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Perfil incompleto</AlertTitle>
+              <AlertDescription>
+                Preencha nome, telefone e endereço para solicitar livros ou aceitar doações.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {isComplete && (
+            <Alert className="mb-6 border-green-500/30 bg-green-500/5">
+              <CheckCircle2 className="h-4 w-4 text-green-600" />
+              <AlertTitle>Perfil completo</AlertTitle>
+              <AlertDescription>
+                Você pode solicitar e participar de doações normalmente.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MapPin className="h-5 w-5" />
+                Dados pessoais e entrega
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <div className="space-y-2">
+                  <Label htmlFor="nome_completo">Nome completo</Label>
+                  <Input id="nome_completo" {...form.register("nome_completo")} />
+                  {form.formState.errors.nome_completo && (
+                    <p className="text-sm text-destructive">
+                      {form.formState.errors.nome_completo.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="telefone">Telefone</Label>
+                  <Input
+                    id="telefone"
+                    placeholder="(11) 99999-9999"
+                    {...form.register("telefone")}
+                  />
+                  {form.formState.errors.telefone && (
+                    <p className="text-sm text-destructive">
+                      {form.formState.errors.telefone.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2 space-y-2">
+                    <Label htmlFor="logradouro">Logradouro</Label>
+                    <Input id="logradouro" {...form.register("endereco.logradouro")} />
+                    {form.formState.errors.endereco?.logradouro && (
+                      <p className="text-sm text-destructive">
+                        {form.formState.errors.endereco.logradouro.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="numero">Número</Label>
+                    <Input id="numero" {...form.register("endereco.numero")} />
+                    {form.formState.errors.endereco?.numero && (
+                      <p className="text-sm text-destructive">
+                        {form.formState.errors.endereco.numero.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="complemento">Complemento (opcional)</Label>
+                    <Input id="complemento" {...form.register("endereco.complemento")} />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="bairro">Bairro</Label>
+                    <Input id="bairro" {...form.register("endereco.bairro")} />
+                    {form.formState.errors.endereco?.bairro && (
+                      <p className="text-sm text-destructive">
+                        {form.formState.errors.endereco.bairro.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="cidade">Cidade</Label>
+                    <Input id="cidade" {...form.register("endereco.cidade")} />
+                    {form.formState.errors.endereco?.cidade && (
+                      <p className="text-sm text-destructive">
+                        {form.formState.errors.endereco.cidade.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Estado</Label>
+                    <Select
+                      value={form.watch("endereco.estado")}
+                      onValueChange={(v) =>
+                        form.setValue("endereco.estado", v as PerfilFormValues["endereco"]["estado"])
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="UF" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {ESTADOS_BR.map((uf) => (
+                          <SelectItem key={uf} value={uf}>
+                            {uf}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {form.formState.errors.endereco?.estado && (
+                      <p className="text-sm text-destructive">
+                        {form.formState.errors.endereco.estado.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="cep">CEP</Label>
+                    <Input id="cep" placeholder="00000-000" {...form.register("endereco.cep")} />
+                    {form.formState.errors.endereco?.cep && (
+                      <p className="text-sm text-destructive">
+                        {form.formState.errors.endereco.cep.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Salvando...
+                    </>
+                  ) : (
+                    "Salvar perfil"
+                  )}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+      <Footer />
+    </div>
+  );
+};
+
+export default Perfil;

@@ -9,7 +9,13 @@ import type { Tables } from "@/integrations/supabase/types";
 
 type Solicitacao = Tables<"solicitacoes">;
 
-export function DonorRequestsList({ userId }: { userId: string }) {
+export function DonorRequestsList({
+  userId,
+  canAccept = true,
+}: {
+  userId: string;
+  canAccept?: boolean;
+}) {
   const [pendentes, setPendentes] = useState<Solicitacao[]>([]);
   const [minhas, setMinhas] = useState<Solicitacao[]>([]);
   const [loading, setLoading] = useState(true);
@@ -99,6 +105,7 @@ export function DonorRequestsList({ userId }: { userId: string }) {
                 solicitacao={solicitacao}
                 onUpdate={fetchRequests}
                 showActions={true}
+                canAccept={canAccept}
               />
             ))}
           </div>

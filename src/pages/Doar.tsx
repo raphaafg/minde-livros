@@ -2,16 +2,19 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Heart, Users, Gift, Clock, BookHeart } from "lucide-react";
+import { Heart, Users, Gift, BookHeart, AlertCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { DonorDashboard } from "@/components/DonorDashboard";
 import { DonorRequestsList } from "@/components/DonorRequestsList";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const Doar = () => {
   const { user } = useAuth();
+  const { isComplete } = useProfile(user?.id);
   const navigate = useNavigate();
   const [isDoador, setIsDoador] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -170,7 +173,22 @@ const Doar = () => {
                   </p>
                 </div>
                 <DonorDashboard userId={user.id} />
-                <DonorRequestsList userId={user.id} />
+                {!isComplete && (
+                  <Alert className="mb-6 border-amber-500/30 bg-amber-500/5">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertTitle>Perfil incompleto (RN04)</AlertTitle>
+                    <AlertDescription className="space-y-2">
+                      <p>
+                        Complete nome, telefone e endereço para aceitar doações.
+                        Você ainda pode ver as solicitações disponíveis.
+                      </p>
+                      <Button variant="outline" size="sm" asChild>
+                        <Link to="/perfil">Completar perfil</Link>
+                      </Button>
+                    </AlertDescription>
+                  </Alert>
+                )}
+                <DonorRequestsList userId={user.id} canAccept={isComplete} />
               </div>
             )}
           </div>

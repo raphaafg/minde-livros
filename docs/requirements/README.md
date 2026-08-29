@@ -42,7 +42,9 @@ Registradas conforme §44 da regra de engenharia — requisitos propostos durant
 
 **Motivação da RN06:** sem ela, uma solicitação aceita e abandonada prenderia o consumidor indefinidamente. Como o trigger da RN01 desconsidera solicitações canceladas, o cancelamento devolve ao consumidor o direito de solicitar outro livro no mesmo mês. Após `comprada`/`enviada`, o consumidor não cancela (decisão Fase 2).
 
-**Em aberto:** RN04 (perfil completo) adiada para Fase 3.
+**Em aberto:** nenhum (RN04 planejada para Fase 3 — ver [`PLANEJAMENTO-FASE-3.md`](../audit/PLANEJAMENTO-FASE-3.md)).
+
+**Divergência documentada (CONFLITO-03):** perfil completo na Fase 3 = nome + telefone + endereço apenas; CPF/renda/data nascimento do DRS **não** serão coletados (decisão LGPD, 29/08/2026).
 
 ## Status da implementação
 

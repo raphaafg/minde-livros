@@ -11,6 +11,8 @@ import Solicitar from "./pages/Solicitar";
 import Doar from "./pages/Doar";
 import Auth from "./pages/Auth";
 import MinhasSolicitacoes from "./pages/MinhasSolicitacoes";
+import Perfil from "./pages/Perfil";
+import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +32,8 @@ const App = () => (
             <Route path="/doar" element={<Doar />} />
             <Route path="/contato" element={<Contato />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/perfil" element={<Perfil />} />
+            <Route path="/admin" element={<Admin />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

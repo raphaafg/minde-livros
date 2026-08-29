@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ConsumerRequestCard } from "@/components/ConsumerRequestCard";
+import { ConsumerDashboard } from "@/components/ConsumerDashboard";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -122,15 +123,18 @@ const MinhasSolicitacoes = () => {
                 </Button>
               </div>
             ) : (
-              <div className="grid md:grid-cols-2 gap-4">
-                {solicitacoes.map((solicitacao) => (
-                  <ConsumerRequestCard
-                    key={solicitacao.id}
-                    solicitacao={solicitacao}
-                    onUpdate={fetchSolicitacoes}
-                  />
-                ))}
-              </div>
+              <>
+                <ConsumerDashboard userId={user.id} />
+                <div className="grid md:grid-cols-2 gap-4">
+                  {solicitacoes.map((solicitacao) => (
+                    <ConsumerRequestCard
+                      key={solicitacao.id}
+                      solicitacao={solicitacao}
+                      onUpdate={fetchSolicitacoes}
+                    />
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </section>

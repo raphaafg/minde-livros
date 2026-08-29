@@ -3,12 +3,14 @@ import { Button } from "@/components/ui/button";
 import { BookOpen, Menu, X, User, LogOut } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
 import { toast } from "@/hooks/use-toast";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   const { user, signOut } = useAuth();
+  const { isAdmin } = useProfile(user?.id);
 
   const menuItems = [
     { label: "Home", href: "/" },
@@ -17,6 +19,8 @@ const Header = () => {
     { label: "Minhas Solicitações", href: "/minhas-solicitacoes" },
     { label: "Doar Livro", href: "/doar" },
     { label: "Contato", href: "/contato" },
+    ...(user ? [{ label: "Meu Perfil", href: "/perfil" }] : []),
+    ...(isAdmin ? [{ label: "Admin", href: "/admin" }] : []),
   ];
 
   const isActive = (href: string) => location.pathname === href;

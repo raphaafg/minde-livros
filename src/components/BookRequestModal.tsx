@@ -14,17 +14,29 @@ import type { BookSearchResult } from "@/hooks/useGoogleBooks";
 interface BookRequestModalProps {
   book: BookSearchResult | null;
   isOpen: boolean;
+  profileComplete?: boolean;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export function BookRequestModal({ book, isOpen, onClose, onSuccess }: BookRequestModalProps) {
+export function BookRequestModal({
+  book,
+  isOpen,
+  profileComplete = true,
+  onClose,
+  onSuccess,
+}: BookRequestModalProps) {
   const { user } = useAuth();
   const [justificativa, setJustificativa] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
     if (!book || !user || !justificativa.trim()) return;
+
+    if (!profileComplete) {
+      toast.error("Complete seu perfil (nome, telefone e endereço) antes de solicitar.");
+      return;
+    }
 
     setLoading(true);
     try {
@@ -52,6 +64,8 @@ export function BookRequestModal({ book, isOpen, onClose, onSuccess }: BookReque
       const mensagem = getErrorMessage(error, '');
       if (mensagem.includes('solicitar um livro por mês')) {
         toast.error("Você já solicitou um livro este mês. Aguarde até o próximo mês para fazer uma nova solicitação.");
+      } else if (mensagem.includes('Complete seu perfil')) {
+        toast.error("Complete seu perfil (nome, telefone e endereço) antes de solicitar um livro.");
       } else {
         toast.error("Erro ao enviar solicitação. Tente novamente.");
       }
@@ -149,7 +163,7 @@ export function BookRequestModal({ book, isOpen, onClose, onSuccess }: BookReque
               </Button>
               <Button
                 onClick={handleSubmit}
-                disabled={!justificativa.trim() || loading}
+                disabled={!justificativa.trim() || loading || !profileComplete}
               >
                 {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Enviar Solicitação

@@ -31,26 +31,14 @@ import {
   type Solicitacao,
 } from "@/services/solicitacoes";
 import type { DadosEntrega } from "@/types/solicitacao";
+import { formatEndereco, parseEndereco } from "@/types/perfil";
 
 interface DonorRequestCardProps {
   solicitacao: Solicitacao;
   onUpdate: () => void;
   showActions?: boolean;
   isAdmin?: boolean;
-}
-
-function formatEndereco(endereco: Record<string, unknown> | null): string {
-  if (!endereco) return "Endereço não cadastrado";
-  const parts = [
-    endereco.logradouro,
-    endereco.numero,
-    endereco.complemento,
-    endereco.bairro,
-    endereco.cidade,
-    endereco.estado,
-    endereco.cep,
-  ].filter(Boolean);
-  return parts.length > 0 ? parts.join(", ") : "Endereço não cadastrado";
+  canAccept?: boolean;
 }
 
 export function DonorRequestCard({
@@ -58,6 +46,7 @@ export function DonorRequestCard({
   onUpdate,
   showActions = true,
   isAdmin = false,
+  canAccept = true,
 }: DonorRequestCardProps) {
   const [loading, setLoading] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -228,7 +217,7 @@ export function DonorRequestCard({
               </p>
             )}
             <p className="text-sm text-muted-foreground">
-              {formatEndereco(dadosEntrega.endereco)}
+              {formatEndereco(parseEndereco(dadosEntrega.endereco))}
             </p>
           </div>
         )}
@@ -266,8 +255,18 @@ export function DonorRequestCard({
       </CardContent>
 
       {showActions && solicitacao.status === "pendente" && (
-        <CardFooter>
-          <Button onClick={handleAccept} disabled={loading} variant="donate" className="w-full">
+        <CardFooter className="flex-col gap-2">
+          {!canAccept && (
+            <p className="text-sm text-amber-600 text-center w-full">
+              Complete seu perfil para aceitar esta doação.
+            </p>
+          )}
+          <Button
+            onClick={handleAccept}
+            disabled={loading || !canAccept}
+            variant="donate"
+            className="w-full"
+          >
             {loading ? "Aceitando..." : "Aceitar Doação"}
           </Button>
         </CardFooter>

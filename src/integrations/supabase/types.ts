@@ -201,6 +201,14 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: boolean
       }
+      obter_estatisticas_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      perfil_completo: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
       confirmar_recebimento: {
         Args: { p_solicitacao_id: string }
         Returns: {

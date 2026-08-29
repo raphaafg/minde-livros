@@ -33,7 +33,15 @@
 - **[Parte D — roteiro passo a passo](testing/NARRATIVA-VALIDACAO-FASE-2-PARTE-D.md)** — helper, scripts e SQL.
 - **[Resultados Parte D](testing/resultados-parte-d-2026-08-29.md)** — **Fase 2 validada (29/08/2026).**
 - **[SQL Kit Parte D](testing/sql-kit-parte-d.sql)** — reset RN01, pedidos genéricos, limpeza.
-- **[Fase 2 — correções](audit/FASE-2-CORRECOES.md)** — o que foi implementado.
+- **[Fase 2 — correções](audit/FASE-2-CORRECOES.md)** — validada 29/08/2026.
+
+### Validação Supabase (Fase 3)
+
+- **[Parte E — roteiro passo a passo](testing/NARRATIVA-VALIDACAO-FASE-3-PARTE-E.md)** — RN04, RF10, admin.
+- **[Resultados Parte E](testing/resultados-parte-e-2026-08-29.md)** — **Fase 3 validada (29/08/2026).**
+- **[SQL Kit Parte E](testing/sql-kit-parte-e.sql)** — admin de teste, RN04.
+- **[Fase 3 — correções](audit/FASE-3-CORRECOES.md)** — perfil completo, `/admin`, RF10.
+- **[Planejamento Fase 4](audit/PLANEJAMENTO-FASE-4-ADMIN-AUDITORIA.md)** — admin robusto + auditoria (futuro).
 
 ## Rastreabilidade
 
