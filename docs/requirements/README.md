@@ -38,10 +38,11 @@ Registradas conforme §44 da regra de engenharia — requisitos propostos durant
 | ID | Descrição | Origem | Status |
 |---|---|---|---|
 | RN06 | Após o aceite, se o doador não movimentar a solicitação por **15 dias**, o consumidor pode cancelá-la | Decisão de produto, 23/08/2026 | Implementada — `cancelar_solicitacao()` |
+| RN07 | Comentário de avaliação opcional nos primeiros 30 dias após entrega; obrigatório depois | Decisão de produto, 29/08/2026 | Implementada — `registrar_avaliacao()` |
 
-**Motivação da RN06:** sem ela, uma solicitação aceita e abandonada prenderia o consumidor indefinidamente. Como o trigger da RN01 desconsidera solicitações canceladas, o cancelamento devolve ao consumidor o direito de solicitar outro livro no mesmo mês.
+**Motivação da RN06:** sem ela, uma solicitação aceita e abandonada prenderia o consumidor indefinidamente. Como o trigger da RN01 desconsidera solicitações canceladas, o cancelamento devolve ao consumidor o direito de solicitar outro livro no mesmo mês. Após `comprada`/`enviada`, o consumidor não cancela (decisão Fase 2).
 
-**Em aberto:** quando a Fase 3 introduzir os estados `comprada` e `enviada`, é preciso decidir se o prazo de 15 dias também se aplica a eles. Cancelar algo já despachado provavelmente não faz sentido.
+**Em aberto:** RN04 (perfil completo) adiada para Fase 3.
 
 ## Status da implementação
 

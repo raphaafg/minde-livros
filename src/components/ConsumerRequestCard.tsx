@@ -1,0 +1,254 @@
+import { useState } from "react";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/lib/errors";
+import { BookOpen, Calendar, Truck, CheckCircle } from "lucide-react";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { RequestStatusBadge } from "@/components/RequestStatusBadge";
+import { RatingForm } from "@/components/RatingForm";
+import {
+  cancelarSolicitacao,
+  confirmarRecebimento,
+  podeCancelarRn06,
+  registrarAvaliacao,
+  type Solicitacao,
+} from "@/services/solicitacoes";
+
+interface ConsumerRequestCardProps {
+  solicitacao: Solicitacao;
+  onUpdate: () => void;
+}
+
+export function ConsumerRequestCard({ solicitacao, onUpdate }: ConsumerRequestCardProps) {
+  const [loading, setLoading] = useState(false);
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
+  const [confirmReceiveOpen, setConfirmReceiveOpen] = useState(false);
+  const { toast } = useToast();
+
+  const podeCancelar =
+    solicitacao.status === "pendente" || podeCancelarRn06(solicitacao);
+
+  const handleCancel = async () => {
+    setLoading(true);
+    try {
+      const { error } = await cancelarSolicitacao(solicitacao.id);
+      if (error) throw error;
+      toast({
+        title: "Solicitação cancelada",
+        description: "Você pode solicitar outro livro, se ainda estiver no prazo mensal.",
+      });
+      onUpdate();
+    } catch (error) {
+      toast({
+        title: "Erro ao cancelar",
+        description: getErrorMessage(error, "Não foi possível cancelar."),
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+      setConfirmCancelOpen(false);
+    }
+  };
+
+  const handleConfirmarRecebimento = async () => {
+    setLoading(true);
+    try {
+      const { error } = await confirmarRecebimento(solicitacao.id);
+      if (error) throw error;
+      toast({
+        title: "Recebimento confirmado!",
+        description: "Obrigado por confirmar. Avalie a doação quando quiser.",
+      });
+      onUpdate();
+    } catch (error) {
+      toast({
+        title: "Erro ao confirmar",
+        description: getErrorMessage(error, "Não foi possível confirmar o recebimento."),
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+      setConfirmReceiveOpen(false);
+    }
+  };
+
+  const handleAvaliacao = async (nota: number, comentario: string) => {
+    setLoading(true);
+    try {
+      const { error } = await registrarAvaliacao(
+        solicitacao.id,
+        nota,
+        comentario || null
+      );
+      if (error) throw error;
+      toast({ title: "Avaliação enviada!", description: "Obrigado pelo feedback." });
+      onUpdate();
+    } catch (error) {
+      toast({
+        title: "Erro ao avaliar",
+        description: getErrorMessage(error, "Não foi possível enviar a avaliação."),
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex justify-between items-start gap-2">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <BookOpen className="h-5 w-5 text-primary shrink-0" />
+            {solicitacao.livro_titulo}
+          </CardTitle>
+          <RequestStatusBadge status={solicitacao.status} />
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex gap-4">
+          {solicitacao.livro_capa_url && (
+            <img
+              src={solicitacao.livro_capa_url}
+              alt={solicitacao.livro_titulo}
+              className="w-20 h-28 object-cover rounded"
+            />
+          )}
+          <div className="flex-1 space-y-1 text-sm text-muted-foreground">
+            {solicitacao.livro_autor && <p>Autor: {solicitacao.livro_autor}</p>}
+            {solicitacao.livro_isbn && <p>ISBN: {solicitacao.livro_isbn}</p>}
+          </div>
+        </div>
+
+        {solicitacao.codigo_rastreio && (
+          <p className="text-sm flex items-center gap-2">
+            <Truck className="h-4 w-4 text-primary" />
+            Rastreio:{" "}
+            <a
+              href={`https://rastreamento.correios.com.br/app/index.php?objeto=${solicitacao.codigo_rastreio}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono underline hover:text-primary"
+            >
+              {solicitacao.codigo_rastreio}
+            </a>
+          </p>
+        )}
+
+        <p className="text-xs text-muted-foreground flex items-center gap-2">
+          <Calendar className="h-3 w-3" />
+          Solicitado em{" "}
+          {format(new Date(solicitacao.created_at), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+        </p>
+
+        {solicitacao.status === "aceita" && !podeCancelarRn06(solicitacao) && (
+          <p className="text-xs text-muted-foreground">
+            Um doador aceitou sua solicitação. O cancelamento ficará disponível após 15 dias
+            sem movimentação, se o livro não for enviado.
+          </p>
+        )}
+
+        {solicitacao.status === "entregue" && solicitacao.avaliacao_consumidor == null && (
+          <RatingForm
+            dataEntrega={solicitacao.data_entrega}
+            onSubmit={handleAvaliacao}
+            loading={loading}
+            label="Avaliar doador"
+          />
+        )}
+
+        {solicitacao.avaliacao_consumidor != null && (
+          <p className="text-sm text-muted-foreground">
+            Sua avaliação: {solicitacao.avaliacao_consumidor}/5
+            {solicitacao.comentario_consumidor && ` — "${solicitacao.comentario_consumidor}"`}
+          </p>
+        )}
+      </CardContent>
+
+      {podeCancelar && solicitacao.status !== "cancelada" && solicitacao.status !== "entregue" && (
+        <CardFooter>
+          <Button
+            variant="outline"
+            onClick={() => setConfirmCancelOpen(true)}
+            disabled={loading}
+            className="w-full"
+          >
+            Cancelar solicitação
+          </Button>
+        </CardFooter>
+      )}
+
+      {solicitacao.status === "enviada" && (
+        <CardFooter>
+          <Button
+            onClick={() => setConfirmReceiveOpen(true)}
+            disabled={loading}
+            className="w-full"
+          >
+            <CheckCircle className="h-4 w-4 mr-2" />
+            Confirmar recebimento
+          </Button>
+        </CardFooter>
+      )}
+
+      <AlertDialog open={confirmCancelOpen} onOpenChange={setConfirmCancelOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancelar solicitação?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita. Você poderá solicitar outro livro se ainda
+              estiver dentro do limite mensal.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={loading}>Manter</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleCancel();
+              }}
+              disabled={loading}
+            >
+              Sim, cancelar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={confirmReceiveOpen} onOpenChange={setConfirmReceiveOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar recebimento?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Confirme apenas se você já recebeu o livro &quot;{solicitacao.livro_titulo}&quot;.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={loading}>Ainda não recebi</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleConfirmarRecebimento();
+              }}
+              disabled={loading}
+            >
+              Sim, recebi o livro
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </Card>
+  );
+}

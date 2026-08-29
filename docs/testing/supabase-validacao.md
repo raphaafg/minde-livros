@@ -1,12 +1,18 @@
-# Validação no Supabase — pré-requisito da Fase 1
+# Validação no Supabase
 
-Roteiro de testes manuais a executar **antes** de aplicar as correções da Fase 1, e novamente **depois**, para comprovar que os furos foram fechados.
+Roteiro de testes manuais no banco e na API.
 
-O documento tem três partes:
+| Fase | Documento principal | Partes |
+|---|---|---|
+| **Fase 1** (concluída) | [`NARRATIVA-VALIDACAO-FASE-1.md`](NARRATIVA-VALIDACAO-FASE-1.md) | A, B, C |
+| **Fase 2** (atual) | **[`NARRATIVA-VALIDACAO-FASE-2-PARTE-D.md`](NARRATIVA-VALIDACAO-FASE-2-PARTE-D.md)** | **D** |
+
+O documento tem quatro partes:
 
 - **Parte A — Inventário:** o que existe de fato no banco em produção. Roda no SQL Editor do Supabase. Não altera nada.
 - **Parte B — Reprodução das falhas:** confirma na prática que as vulnerabilidades são exploráveis. Roda no navegador, autenticado. **Escreve dados.**
 - **Parte C — Regressão pós-correção:** os mesmos testes da Parte B com resultados esperados invertidos.
+- **Parte D — Fluxo Fase 2:** compra, envio, recebimento, avaliação. **Roteiro completo:** [`NARRATIVA-VALIDACAO-FASE-2-PARTE-D.md`](NARRATIVA-VALIDACAO-FASE-2-PARTE-D.md). Checklist resumido no final deste arquivo.
 
 > **Por que a Parte A é obrigatória:** o Supabase permite criar policies e funções pelo painel, sem gerar migration. A auditoria analisou apenas o que está versionado. Se existir policy fora das migrations, a correção precisa derrubá-la explicitamente pelo nome real — caso contrário o furo continua aberto por trás de uma policy que eu não sei que existe.
 
@@ -535,3 +541,28 @@ await Promise.allSettled([1,2,3].map(() =>
 | C11 | 24/08/2026 | **OK** | Consumidor GET pendentes → `[]` |
 | C14 | 24/08/2026 | **OK** | UI Aceitar → `teste-c14` aceita |
 | **B8** | 24/08/2026 | **OK** | Solicitações teste = `0` |
+| **Parte D (Fase 2)** | 29/08/2026 | **OK** | Ver [`resultados-parte-d-2026-08-29.md`](resultados-parte-d-2026-08-29.md) |
+
+---
+
+## Parte D — Fase 2 (fluxo completo)
+
+**Roteiro completo (helper + anon + SQL + scripts):** [`NARRATIVA-VALIDACAO-FASE-2-PARTE-D.md`](NARRATIVA-VALIDACAO-FASE-2-PARTE-D.md)
+
+**Pré-requisito:** migration `20260829150000_fase2_fluxo_solicitacoes.sql` aplicada + Edge Function `search-books` deployada.
+
+| Teste | O que valida | Exigido |
+|---|---|---|
+| D1 | CHECK status inválido via SQL | Erro de constraint |
+| D2 | `registrar_compra` em solicitação aceita | `status = comprada`, `data_compra` preenchida |
+| D3 | `registrar_envio` sem rastreio | Erro |
+| D4 | `registrar_envio` com S10 inválido (dígito) | Erro |
+| D5 | `registrar_envio` com código válido | `status = enviada`, rastreio normalizado |
+| D6 | `confirmar_recebimento` por consumidor | `status = entregue` |
+| D7 | `confirmar_recebimento` por doador | Erro 42501 |
+| D8 | `obter_dados_entrega` por doador após aceite | JSON com endereço |
+| D9 | `obter_dados_entrega` por terceiro | Erro 42501 |
+| D10 | `registrar_avaliacao` duplicada | Erro |
+| D11 | RN06: cancelar em `comprada` (consumidor) | Erro |
+| D12 | UI ponta a ponta: solicitar → aceitar → comprar → enviar → confirmar → avaliar | OK |
+| D13 | Busca Google Books via Edge Function | Resultados ou erro claro (não 429 silencioso) |

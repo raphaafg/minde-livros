@@ -9,7 +9,7 @@
 | [`engineering/`](engineering/) | Regras de engenharia, padrões e diretrizes para desenvolvimento |
 | [`audit/`](audit/) | Relatórios de auditoria técnica e análises de qualidade |
 | [`requirements/`](requirements/) | Índice e rastreabilidade em relação ao DRS |
-| [`testing/`](testing/) | Roteiros de validação, resultados e narrativa da Fase 1 |
+| [`testing/`](testing/) | Roteiros de validação, resultados e narrativas Fase 1 e Fase 2 |
 
 ## Documentos principais
 
@@ -27,6 +27,13 @@
 - **[Resultados Parte B](testing/resultados-parte-b-2026-08-24.md)** — falhas exploradas (pré-correção).
 - **[Resultados Parte C](testing/resultados-parte-c-2026-08-24.md)** — regressão + C11/C14/B8.
 - **[Planejamento pós-Parte A](testing/PLANEJAMENTO-POS-PARTE-A.md)** — sequência histórica (agora concluída).
+
+### Validação Supabase (Fase 2)
+
+- **[Parte D — roteiro passo a passo](testing/NARRATIVA-VALIDACAO-FASE-2-PARTE-D.md)** — helper, scripts e SQL.
+- **[Resultados Parte D](testing/resultados-parte-d-2026-08-29.md)** — **Fase 2 validada (29/08/2026).**
+- **[SQL Kit Parte D](testing/sql-kit-parte-d.sql)** — reset RN01, pedidos genéricos, limpeza.
+- **[Fase 2 — correções](audit/FASE-2-CORRECOES.md)** — o que foi implementado.
 
 ## Rastreabilidade
 

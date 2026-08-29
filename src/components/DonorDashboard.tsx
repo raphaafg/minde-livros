@@ -29,7 +29,7 @@ export function DonorDashboard({ userId }: { userId: string }) {
           .eq('doador_id', userId);
 
         // Solicitações pendentes disponíveis
-        const { data: pendentes } = await supabase
+        const { count: pendentesCount } = await supabase
           .from('solicitacoes')
           .select('*', { count: 'exact', head: true })
           .eq('status', 'pendente');
@@ -46,7 +46,7 @@ export function DonorDashboard({ userId }: { userId: string }) {
           totalDoacoes: minhasDoacoes.length,
           emAndamento,
           concluidas,
-          pendentes: pendentes?.length || 0
+          pendentes: pendentesCount ?? 0
         });
       } catch (error) {
         console.error('Erro ao carregar estatísticas:', error);

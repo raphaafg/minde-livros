@@ -1,22 +1,37 @@
 import { useState } from 'react';
+import { FunctionsHttpError } from '@supabase/supabase-js';
+import { supabase } from '@/integrations/supabase/client';
 
-interface GoogleBookItem {
-  id: string;
-  volumeInfo: {
-    title: string;
-    authors?: string[];
-    publishedDate?: string;
-    publisher?: string;
-    industryIdentifiers?: {
-      type: string;
-      identifier: string;
-    }[];
-    imageLinks?: {
-      thumbnail?: string;
-      smallThumbnail?: string;
-    };
-    description?: string;
-  };
+async function extractFunctionErrorMessage(
+  fnError: unknown,
+  data: unknown
+): Promise<string> {
+  if (data && typeof data === 'object' && 'error' in data) {
+    const message = (data as { error?: unknown }).error;
+    if (typeof message === 'string' && message.trim()) {
+      return message;
+    }
+  }
+
+  if (fnError instanceof FunctionsHttpError) {
+    try {
+      const body = await fnError.context.json();
+      if (body && typeof body === 'object' && 'error' in body) {
+        const message = (body as { error?: unknown }).error;
+        if (typeof message === 'string' && message.trim()) {
+          return message;
+        }
+      }
+    } catch {
+      // resposta não-JSON; usa mensagem genérica abaixo
+    }
+  }
+
+  if (fnError instanceof Error && fnError.message.trim()) {
+    return fnError.message;
+  }
+
+  return 'Erro ao buscar livros';
 }
 
 export interface BookSearchResult {
@@ -42,34 +57,19 @@ export const useGoogleBooks = () => {
     setError(null);
 
     try {
-      const response = await fetch(
-        `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=10&printType=books&langRestrict=pt`
-      );
+      const { data, error: fnError } = await supabase.functions.invoke('search-books', {
+        body: { query },
+      });
 
-      if (!response.ok) {
-        throw new Error('Erro ao buscar livros');
+      if (fnError) {
+        throw new Error(await extractFunctionErrorMessage(fnError, data));
       }
 
-      const data = await response.json();
+      if (data && typeof data === 'object' && 'error' in data && data.error) {
+        throw new Error(String(data.error));
+      }
 
-      const formattedBooks: BookSearchResult[] = data.items?.map((item: GoogleBookItem) => {
-        const isbn = item.volumeInfo.industryIdentifiers?.find(
-          (id) => id.type === 'ISBN_13' || id.type === 'ISBN_10'
-        )?.identifier;
-
-        return {
-          id: item.id,
-          title: item.volumeInfo.title,
-          authors: item.volumeInfo.authors,
-          publishedDate: item.volumeInfo.publishedDate,
-          publisher: item.volumeInfo.publisher,
-          isbn,
-          thumbnail: item.volumeInfo.imageLinks?.thumbnail,
-          description: item.volumeInfo.description,
-        };
-      }) || [];
-
-      setBooks(formattedBooks);
+      setBooks((data?.books as BookSearchResult[]) ?? []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro desconhecido');
       setBooks([]);

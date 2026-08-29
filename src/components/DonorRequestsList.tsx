@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DonorRequestCard } from "./DonorRequestCard";
 import { AlertCircle } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/lib/errors";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Solicitacao = Tables<"solicitacoes">;
@@ -12,27 +14,29 @@ export function DonorRequestsList({ userId }: { userId: string }) {
   const [minhas, setMinhas] = useState<Solicitacao[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const { toast } = useToast();
 
   const fetchRequests = async () => {
     try {
-      // Verificar se é admin
-      const { data: profile } = await supabase
+      const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .select('is_admin')
         .eq('user_id', userId)
         .single();
 
+      if (profileError) throw profileError;
+
       const userIsAdmin = profile?.is_admin === true;
       setIsAdmin(userIsAdmin);
 
-      // Solicitações pendentes disponíveis
-      const { data: pendentesData } = await supabase
+      const { data: pendentesData, error: pendentesError } = await supabase
         .from('solicitacoes')
         .select('*')
         .eq('status', 'pendente')
         .order('created_at', { ascending: false });
 
-      // Minhas doações (aceitas ou em andamento) - Admin vê todas
+      if (pendentesError) throw pendentesError;
+
       let minhasQuery = supabase
         .from('solicitacoes')
         .select('*')
@@ -44,12 +48,17 @@ export function DonorRequestsList({ userId }: { userId: string }) {
         minhasQuery = minhasQuery.neq('status', 'pendente');
       }
 
-      const { data: minhasData } = await minhasQuery;
+      const { data: minhasData, error: minhasError } = await minhasQuery;
+      if (minhasError) throw minhasError;
 
       setPendentes(pendentesData || []);
       setMinhas(minhasData || []);
     } catch (error) {
-      console.error('Erro ao carregar solicitações:', error);
+      toast({
+        title: "Erro ao carregar solicitações",
+        description: getErrorMessage(error, "Não foi possível carregar as solicitações."),
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -116,7 +125,7 @@ export function DonorRequestsList({ userId }: { userId: string }) {
                 key={solicitacao.id}
                 solicitacao={solicitacao}
                 onUpdate={fetchRequests}
-                showActions={isAdmin}
+                showActions={true}
                 isAdmin={isAdmin}
               />
             ))}

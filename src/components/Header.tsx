@@ -14,6 +14,7 @@ const Header = () => {
     { label: "Home", href: "/" },
     { label: "Como Funciona", href: "/como-funciona" },
     { label: "Solicitar Livro", href: "/solicitar" },
+    { label: "Minhas Solicitações", href: "/minhas-solicitacoes" },
     { label: "Doar Livro", href: "/doar" },
     { label: "Contato", href: "/contato" },
   ];

@@ -201,6 +201,122 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: boolean
       }
+      confirmar_recebimento: {
+        Args: { p_solicitacao_id: string }
+        Returns: {
+          avaliacao_consumidor: number | null
+          avaliacao_doador: number | null
+          codigo_rastreio: string | null
+          comentario_consumidor: string | null
+          comentario_doador: string | null
+          consumidor_id: string
+          created_at: string
+          data_compra: string | null
+          data_entrega: string | null
+          data_envio: string | null
+          doador_id: string | null
+          google_books_id: string
+          id: string
+          justificativa: string
+          livro_ano_publicacao: number | null
+          livro_autor: string | null
+          livro_capa_url: string | null
+          livro_editora: string | null
+          livro_isbn: string | null
+          livro_titulo: string
+          status: string
+          updated_at: string
+        }
+      }
+      obter_dados_entrega: {
+        Args: { p_solicitacao_id: string }
+        Returns: Json
+      }
+      registrar_avaliacao: {
+        Args: {
+          p_solicitacao_id: string
+          p_nota: number
+          p_comentario?: string | null
+        }
+        Returns: {
+          avaliacao_consumidor: number | null
+          avaliacao_doador: number | null
+          codigo_rastreio: string | null
+          comentario_consumidor: string | null
+          comentario_doador: string | null
+          consumidor_id: string
+          created_at: string
+          data_compra: string | null
+          data_entrega: string | null
+          data_envio: string | null
+          doador_id: string | null
+          google_books_id: string
+          id: string
+          justificativa: string
+          livro_ano_publicacao: number | null
+          livro_autor: string | null
+          livro_capa_url: string | null
+          livro_editora: string | null
+          livro_isbn: string | null
+          livro_titulo: string
+          status: string
+          updated_at: string
+        }
+      }
+      registrar_compra: {
+        Args: { p_solicitacao_id: string }
+        Returns: {
+          avaliacao_consumidor: number | null
+          avaliacao_doador: number | null
+          codigo_rastreio: string | null
+          comentario_consumidor: string | null
+          comentario_doador: string | null
+          consumidor_id: string
+          created_at: string
+          data_compra: string | null
+          data_entrega: string | null
+          data_envio: string | null
+          doador_id: string | null
+          google_books_id: string
+          id: string
+          justificativa: string
+          livro_ano_publicacao: number | null
+          livro_autor: string | null
+          livro_capa_url: string | null
+          livro_editora: string | null
+          livro_isbn: string | null
+          livro_titulo: string
+          status: string
+          updated_at: string
+        }
+      }
+      registrar_envio: {
+        Args: { p_solicitacao_id: string; p_codigo_rastreio: string }
+        Returns: {
+          avaliacao_consumidor: number | null
+          avaliacao_doador: number | null
+          codigo_rastreio: string | null
+          comentario_consumidor: string | null
+          comentario_doador: string | null
+          consumidor_id: string
+          created_at: string
+          data_compra: string | null
+          data_entrega: string | null
+          data_envio: string | null
+          doador_id: string | null
+          google_books_id: string
+          id: string
+          justificativa: string
+          livro_ano_publicacao: number | null
+          livro_autor: string | null
+          livro_capa_url: string | null
+          livro_editora: string | null
+          livro_isbn: string | null
+          livro_titulo: string
+          status: string
+          updated_at: string
+        }
+      }
     }
     Enums: {
       [_ in never]: never

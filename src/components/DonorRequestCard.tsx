@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,76 +13,113 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
-import { BookOpen, User, Calendar } from "lucide-react";
+import { validateTrackingCode } from "@/lib/tracking";
+import { BookOpen, User, Calendar, MapPin, Phone, Package, Truck } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import type { Tables } from "@/integrations/supabase/types";
+import { RequestStatusBadge } from "@/components/RequestStatusBadge";
+import { RatingForm } from "@/components/RatingForm";
+import {
+  aceitarSolicitacao,
+  cancelarSolicitacao,
+  obterDadosEntrega,
+  registrarAvaliacao,
+  registrarCompra,
+  registrarEnvio,
+  type Solicitacao,
+} from "@/services/solicitacoes";
+import type { DadosEntrega } from "@/types/solicitacao";
 
 interface DonorRequestCardProps {
-  solicitacao: Tables<"solicitacoes">;
+  solicitacao: Solicitacao;
   onUpdate: () => void;
   showActions?: boolean;
   isAdmin?: boolean;
 }
 
-export function DonorRequestCard({ solicitacao, onUpdate, showActions = true, isAdmin = false }: DonorRequestCardProps) {
+function formatEndereco(endereco: Record<string, unknown> | null): string {
+  if (!endereco) return "Endereço não cadastrado";
+  const parts = [
+    endereco.logradouro,
+    endereco.numero,
+    endereco.complemento,
+    endereco.bairro,
+    endereco.cidade,
+    endereco.estado,
+    endereco.cep,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(", ") : "Endereço não cadastrado";
+}
+
+export function DonorRequestCard({
+  solicitacao,
+  onUpdate,
+  showActions = true,
+  isAdmin = false,
+}: DonorRequestCardProps) {
   const [loading, setLoading] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [codigoRastreio, setCodigoRastreio] = useState("");
+  const [dadosEntrega, setDadosEntrega] = useState<DadosEntrega | null>(null);
   const { toast } = useToast();
 
-  const handleAccept = async () => {
+  const mostrarEntrega = ["aceita", "comprada", "enviada", "entregue"].includes(
+    solicitacao.status
+  );
+
+  useEffect(() => {
+    if (!mostrarEntrega || solicitacao.status === "pendente") return;
+
+    obterDadosEntrega(solicitacao.id)
+      .then(setDadosEntrega)
+      .catch(() => setDadosEntrega(null));
+  }, [solicitacao.id, solicitacao.status, mostrarEntrega]);
+
+  const runAction = async (
+    action: () => Promise<{ error: unknown }>,
+    successTitle: string,
+    successDescription: string,
+    errorFallback: string
+  ) => {
     setLoading(true);
     try {
-      const { error } = await supabase.rpc('aceitar_solicitacao', {
-        p_solicitacao_id: solicitacao.id
-      });
-
+      const { error } = await action();
       if (error) throw error;
-
-      toast({
-        title: "Solicitação aceita!",
-        description: "Agora você pode comprar e enviar o livro."
-      });
+      toast({ title: successTitle, description: successDescription });
       onUpdate();
     } catch (error) {
       toast({
-        title: "Erro ao aceitar solicitação",
-        description: getErrorMessage(
-          error,
-          "Não foi possível aceitar a solicitação. Tente novamente."
-        ),
-        variant: "destructive"
+        title: "Erro",
+        description: getErrorMessage(error, errorFallback),
+        variant: "destructive",
       });
     } finally {
       setLoading(false);
     }
   };
 
+  const handleAccept = () =>
+    runAction(
+      () => aceitarSolicitacao(solicitacao.id),
+      "Solicitação aceita!",
+      "Agora você pode comprar e enviar o livro.",
+      "Não foi possível aceitar a solicitação."
+    );
+
   const handleCancel = async () => {
     setLoading(true);
     try {
-      const { error } = await supabase.rpc('cancelar_solicitacao', {
-        p_solicitacao_id: solicitacao.id
-      });
-
+      const { error } = await cancelarSolicitacao(solicitacao.id);
       if (error) throw error;
-
-      toast({
-        title: "Solicitação cancelada",
-        description: "A solicitação foi cancelada com sucesso."
-      });
+      toast({ title: "Solicitação cancelada", description: "Cancelamento realizado." });
       onUpdate();
     } catch (error) {
       toast({
         title: "Erro ao cancelar",
-        description: getErrorMessage(
-          error,
-          "Não foi possível cancelar a solicitação. Tente novamente."
-        ),
-        variant: "destructive"
+        description: getErrorMessage(error, "Não foi possível cancelar."),
+        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -89,42 +127,71 @@ export function DonorRequestCard({ solicitacao, onUpdate, showActions = true, is
     }
   };
 
-  const statusColors: Record<string, string> = {
-    pendente: "bg-yellow-500/10 text-yellow-600 border-yellow-500/20",
-    aceita: "bg-blue-500/10 text-blue-600 border-blue-500/20",
-    comprada: "bg-purple-500/10 text-purple-600 border-purple-500/20",
-    enviada: "bg-orange-500/10 text-orange-600 border-orange-500/20",
-    entregue: "bg-green-500/10 text-green-600 border-green-500/20",
-    cancelada: "bg-muted text-muted-foreground border-border"
+  const handleRegistrarCompra = () =>
+    runAction(
+      () => registrarCompra(solicitacao.id),
+      "Compra registrada!",
+      "Informe o código de rastreio quando enviar o livro.",
+      "Não foi possível registrar a compra."
+    );
+
+  const handleRegistrarEnvio = () => {
+    const validation = validateTrackingCode(codigoRastreio);
+    if (!validation.valid) {
+      toast({
+        title: "Código inválido",
+        description: validation.message,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    runAction(
+      () => registrarEnvio(solicitacao.id, validation.normalized),
+      "Envio registrado!",
+      `Rastreio: ${validation.normalized}`,
+      "Não foi possível registrar o envio."
+    );
   };
 
-  const statusLabels: Record<string, string> = {
-    pendente: "Pendente",
-    aceita: "Aceita",
-    comprada: "Comprada",
-    enviada: "Enviada",
-    entregue: "Entregue",
-    cancelada: "Cancelada"
+  const handleAvaliacao = async (nota: number, comentario: string) => {
+    setLoading(true);
+    try {
+      const { error } = await registrarAvaliacao(
+        solicitacao.id,
+        nota,
+        comentario || null
+      );
+      if (error) throw error;
+      toast({ title: "Avaliação enviada!", description: "Obrigado pelo feedback." });
+      onUpdate();
+    } catch (error) {
+      toast({
+        title: "Erro ao avaliar",
+        description: getErrorMessage(error, "Não foi possível enviar a avaliação."),
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <Card>
       <CardHeader>
-        <div className="flex justify-between items-start">
+        <div className="flex justify-between items-start gap-2">
           <CardTitle className="text-lg flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-primary" />
+            <BookOpen className="h-5 w-5 text-primary shrink-0" />
             {solicitacao.livro_titulo}
           </CardTitle>
-          <Badge className={statusColors[solicitacao.status]}>
-            {statusLabels[solicitacao.status]}
-          </Badge>
+          <RequestStatusBadge status={solicitacao.status} />
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex gap-4">
           {solicitacao.livro_capa_url && (
-            <img 
-              src={solicitacao.livro_capa_url} 
+            <img
+              src={solicitacao.livro_capa_url}
               alt={solicitacao.livro_titulo}
               className="w-20 h-28 object-cover rounded"
             />
@@ -136,78 +203,141 @@ export function DonorRequestCard({ solicitacao, onUpdate, showActions = true, is
                 {solicitacao.livro_autor}
               </p>
             )}
-            {solicitacao.livro_editora && (
-              <p className="text-sm text-muted-foreground">
-                Editora: {solicitacao.livro_editora}
-              </p>
-            )}
-            {solicitacao.livro_ano_publicacao && (
-              <p className="text-sm text-muted-foreground">
-                Ano: {solicitacao.livro_ano_publicacao}
-              </p>
-            )}
             {solicitacao.livro_isbn && (
-              <p className="text-sm text-muted-foreground">
-                ISBN: {solicitacao.livro_isbn}
-              </p>
+              <p className="text-sm text-muted-foreground">ISBN: {solicitacao.livro_isbn}</p>
             )}
           </div>
         </div>
-        
+
         <div className="pt-2 border-t">
           <p className="text-sm font-medium mb-1">Justificativa:</p>
           <p className="text-sm text-muted-foreground">{solicitacao.justificativa}</p>
         </div>
 
+        {mostrarEntrega && dadosEntrega && (
+          <div className="pt-2 border-t space-y-2">
+            <p className="text-sm font-medium flex items-center gap-2">
+              <MapPin className="h-4 w-4" />
+              Dados para entrega
+            </p>
+            <p className="text-sm">{dadosEntrega.nome_completo ?? "Nome não informado"}</p>
+            {dadosEntrega.telefone && (
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
+                <Phone className="h-4 w-4" />
+                {dadosEntrega.telefone}
+              </p>
+            )}
+            <p className="text-sm text-muted-foreground">
+              {formatEndereco(dadosEntrega.endereco)}
+            </p>
+          </div>
+        )}
+
+        {solicitacao.codigo_rastreio && (
+          <p className="text-sm flex items-center gap-2">
+            <Truck className="h-4 w-4 text-primary" />
+            Rastreio: <span className="font-mono">{solicitacao.codigo_rastreio}</span>
+          </p>
+        )}
+
         <p className="text-xs text-muted-foreground flex items-center gap-2">
           <Calendar className="h-3 w-3" />
-          Solicitado em {format(new Date(solicitacao.created_at), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+          Solicitado em{" "}
+          {format(new Date(solicitacao.created_at), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
         </p>
+
+        {showActions &&
+          solicitacao.status === "entregue" &&
+          solicitacao.avaliacao_doador == null && (
+            <RatingForm
+              dataEntrega={solicitacao.data_entrega}
+              onSubmit={handleAvaliacao}
+              loading={loading}
+              label="Avaliar consumidor"
+            />
+          )}
+
+        {solicitacao.avaliacao_doador != null && (
+          <p className="text-sm text-muted-foreground">
+            Sua avaliação: {solicitacao.avaliacao_doador}/5
+            {solicitacao.comentario_doador && ` — "${solicitacao.comentario_doador}"`}
+          </p>
+        )}
       </CardContent>
-      {showActions && solicitacao.status === 'pendente' && (
+
+      {showActions && solicitacao.status === "pendente" && (
         <CardFooter>
-          <Button 
-            onClick={handleAccept} 
-            disabled={loading}
-            variant="donate"
-            className="w-full"
-          >
+          <Button onClick={handleAccept} disabled={loading} variant="donate" className="w-full">
             {loading ? "Aceitando..." : "Aceitar Doação"}
           </Button>
         </CardFooter>
       )}
-      {showActions && isAdmin && solicitacao.status !== 'pendente' && solicitacao.status !== 'cancelada' && (
+
+      {showActions && solicitacao.status === "aceita" && (
         <CardFooter>
-          <Button
-            onClick={() => setConfirmOpen(true)}
-            disabled={loading}
-            variant="destructive"
-            className="w-full"
-          >
-            {loading ? "Cancelando..." : "Cancelar Solicitação"}
+          <Button onClick={handleRegistrarCompra} disabled={loading} className="w-full">
+            <Package className="h-4 w-4 mr-2" />
+            {loading ? "Registrando..." : "Registrar compra"}
           </Button>
         </CardFooter>
       )}
+
+      {showActions && solicitacao.status === "comprada" && (
+        <CardFooter className="flex-col gap-3">
+          <div className="w-full space-y-2">
+            <Label htmlFor={`rastreio-${solicitacao.id}`}>Código de rastreio</Label>
+            <Input
+              id={`rastreio-${solicitacao.id}`}
+              placeholder="Ex: AA123456789BR"
+              value={codigoRastreio}
+              onChange={(e) => setCodigoRastreio(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              Formato Correios (S10) ou código alfanumérico de 8–32 caracteres.
+            </p>
+          </div>
+          <Button onClick={handleRegistrarEnvio} disabled={loading} className="w-full">
+            <Truck className="h-4 w-4 mr-2" />
+            {loading ? "Registrando..." : "Registrar envio"}
+          </Button>
+        </CardFooter>
+      )}
+
+      {showActions &&
+        isAdmin &&
+        solicitacao.status !== "pendente" &&
+        solicitacao.status !== "cancelada" &&
+        solicitacao.status !== "entregue" && (
+          <CardFooter>
+            <Button
+              onClick={() => setConfirmOpen(true)}
+              disabled={loading}
+              variant="destructive"
+              className="w-full"
+            >
+              Cancelar solicitação
+            </Button>
+          </CardFooter>
+        )}
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Cancelar esta solicitação?</AlertDialogTitle>
             <AlertDialogDescription>
-              A solicitação de "{solicitacao.livro_titulo}" será cancelada e o
-              consumidor poderá solicitar outro livro. Esta ação não pode ser desfeita.
+              A solicitação de &quot;{solicitacao.livro_titulo}&quot; será cancelada.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={loading}>Manter solicitação</AlertDialogCancel>
+            <AlertDialogCancel disabled={loading}>Manter</AlertDialogCancel>
             <AlertDialogAction
-              onClick={(event) => {
-                event.preventDefault();
+              onClick={(e) => {
+                e.preventDefault();
                 handleCancel();
               }}
               disabled={loading}
             >
-              {loading ? "Cancelando..." : "Sim, cancelar"}
+              Sim, cancelar
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -10,6 +10,7 @@ import Contato from "./pages/Contato";
 import Solicitar from "./pages/Solicitar";
 import Doar from "./pages/Doar";
 import Auth from "./pages/Auth";
+import MinhasSolicitacoes from "./pages/MinhasSolicitacoes";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -25,6 +26,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/como-funciona" element={<ComoFunciona />} />
             <Route path="/solicitar" element={<Solicitar />} />
+            <Route path="/minhas-solicitacoes" element={<MinhasSolicitacoes />} />
             <Route path="/doar" element={<Doar />} />
             <Route path="/contato" element={<Contato />} />
             <Route path="/auth" element={<Auth />} />
