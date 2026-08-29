@@ -18,6 +18,8 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
+          bloqueado_em: string | null
+          bloqueio_motivo: string | null
           created_at: string
           email: string
           endereco: Json | null
@@ -32,6 +34,8 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           bio?: string | null
+          bloqueado_em?: string | null
+          bloqueio_motivo?: string | null
           created_at?: string
           email: string
           endereco?: Json | null
@@ -46,6 +50,8 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           bio?: string | null
+          bloqueado_em?: string | null
+          bloqueio_motivo?: string | null
           created_at?: string
           email?: string
           endereco?: Json | null
@@ -59,15 +65,47 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_log: {
+        Row: {
+          alvo_id: string
+          alvo_tipo: string
+          ator_id: string | null
+          created_at: string
+          evento: string
+          id: string
+          payload: Json | null
+        }
+        Insert: {
+          alvo_id: string
+          alvo_tipo: string
+          ator_id?: string | null
+          created_at?: string
+          evento: string
+          id?: string
+          payload?: Json | null
+        }
+        Update: {
+          alvo_id?: string
+          alvo_tipo?: string
+          ator_id?: string | null
+          created_at?: string
+          evento?: string
+          id?: string
+          payload?: Json | null
+        }
+        Relationships: []
+      }
       solicitacoes: {
         Row: {
           avaliacao_consumidor: number | null
           avaliacao_doador: number | null
           codigo_rastreio: string | null
+          cancelamento_motivo: string | null
           comentario_consumidor: string | null
           comentario_doador: string | null
           consumidor_id: string
           created_at: string
+          data_aceite: string | null
           data_compra: string | null
           data_entrega: string | null
           data_envio: string | null
@@ -89,11 +127,13 @@ export type Database = {
         Insert: {
           avaliacao_consumidor?: number | null
           avaliacao_doador?: number | null
+          cancelamento_motivo?: string | null
           codigo_rastreio?: string | null
           comentario_consumidor?: string | null
           comentario_doador?: string | null
           consumidor_id: string
           created_at?: string
+          data_aceite?: string | null
           data_compra?: string | null
           data_entrega?: string | null
           data_envio?: string | null
@@ -115,11 +155,13 @@ export type Database = {
         Update: {
           avaliacao_consumidor?: number | null
           avaliacao_doador?: number | null
+          cancelamento_motivo?: string | null
           codigo_rastreio?: string | null
           comentario_consumidor?: string | null
           comentario_doador?: string | null
           consumidor_id?: string
           created_at?: string
+          data_aceite?: string | null
           data_compra?: string | null
           data_entrega?: string | null
           data_envio?: string | null
@@ -151,10 +193,12 @@ export type Database = {
           avaliacao_consumidor: number | null
           avaliacao_doador: number | null
           codigo_rastreio: string | null
+          cancelamento_motivo: string | null
           comentario_consumidor: string | null
           comentario_doador: string | null
           consumidor_id: string
           created_at: string
+          data_aceite: string | null
           data_compra: string | null
           data_entrega: string | null
           data_envio: string | null
@@ -175,15 +219,17 @@ export type Database = {
         }
       }
       cancelar_solicitacao: {
-        Args: { p_solicitacao_id: string }
+        Args: { p_motivo?: string | null; p_solicitacao_id: string }
         Returns: {
           avaliacao_consumidor: number | null
           avaliacao_doador: number | null
           codigo_rastreio: string | null
+          cancelamento_motivo: string | null
           comentario_consumidor: string | null
           comentario_doador: string | null
           consumidor_id: string
           created_at: string
+          data_aceite: string | null
           data_compra: string | null
           data_entrega: string | null
           data_envio: string | null
@@ -225,10 +271,12 @@ export type Database = {
           avaliacao_consumidor: number | null
           avaliacao_doador: number | null
           codigo_rastreio: string | null
+          cancelamento_motivo: string | null
           comentario_consumidor: string | null
           comentario_doador: string | null
           consumidor_id: string
           created_at: string
+          data_aceite: string | null
           data_compra: string | null
           data_entrega: string | null
           data_envio: string | null
@@ -262,10 +310,12 @@ export type Database = {
           avaliacao_consumidor: number | null
           avaliacao_doador: number | null
           codigo_rastreio: string | null
+          cancelamento_motivo: string | null
           comentario_consumidor: string | null
           comentario_doador: string | null
           consumidor_id: string
           created_at: string
+          data_aceite: string | null
           data_compra: string | null
           data_entrega: string | null
           data_envio: string | null
@@ -291,10 +341,12 @@ export type Database = {
           avaliacao_consumidor: number | null
           avaliacao_doador: number | null
           codigo_rastreio: string | null
+          cancelamento_motivo: string | null
           comentario_consumidor: string | null
           comentario_doador: string | null
           consumidor_id: string
           created_at: string
+          data_aceite: string | null
           data_compra: string | null
           data_entrega: string | null
           data_envio: string | null
@@ -325,10 +377,12 @@ export type Database = {
           avaliacao_consumidor: number | null
           avaliacao_doador: number | null
           codigo_rastreio: string | null
+          cancelamento_motivo: string | null
           comentario_consumidor: string | null
           comentario_doador: string | null
           consumidor_id: string
           created_at: string
+          data_aceite: string | null
           data_compra: string | null
           data_entrega: string | null
           data_envio: string | null
@@ -347,6 +401,52 @@ export type Database = {
           status: string
           updated_at: string
         }
+      }
+      bloquear_conta_admin: {
+        Args: { p_motivo: string; p_user_id: string }
+        Returns: {
+          avatar_url: string | null
+          bio: string | null
+          bloqueado_em: string | null
+          bloqueio_motivo: string | null
+          created_at: string
+          email: string
+          endereco: Json | null
+          id: string
+          is_admin: boolean
+          nome_completo: string | null
+          telefone: string | null
+          tipo_usuario: string
+          updated_at: string
+          user_id: string
+        }
+      }
+      desbloquear_conta_admin: {
+        Args: { p_user_id: string }
+        Returns: {
+          avatar_url: string | null
+          bio: string | null
+          bloqueado_em: string | null
+          bloqueio_motivo: string | null
+          created_at: string
+          email: string
+          endereco: Json | null
+          id: string
+          is_admin: boolean
+          nome_completo: string | null
+          telefone: string | null
+          tipo_usuario: string
+          updated_at: string
+          user_id: string
+        }
+      }
+      listar_auditoria_admin: {
+        Args: { p_evento?: string | null; p_limite?: number; p_offset?: number }
+        Returns: Json
+      }
+      listar_usuarios_admin: {
+        Args: { p_busca?: string | null; p_limite?: number; p_offset?: number }
+        Returns: Json
       }
     }
     Enums: {

@@ -40,6 +40,8 @@ import {
 } from "@/services/solicitacoes";
 import type { DadosEntrega } from "@/types/solicitacao";
 import { formatEndereco, parseEndereco } from "@/types/perfil";
+import type { FaseTimeline } from "@/lib/solicitacao-timeline";
+import type { ParticipanteResumo } from "@/services/admin";
 
 interface DonorRequestCardProps {
   solicitacao: Solicitacao;
@@ -47,6 +49,11 @@ interface DonorRequestCardProps {
   showActions?: boolean;
   isAdmin?: boolean;
   canAccept?: boolean;
+  adminMeta?: {
+    consumidor?: ParticipanteResumo;
+    doador?: ParticipanteResumo | null;
+    timeline?: FaseTimeline[];
+  };
 }
 
 export function DonorRequestCard({
@@ -55,9 +62,11 @@ export function DonorRequestCard({
   showActions = true,
   isAdmin = false,
   canAccept = true,
+  adminMeta,
 }: DonorRequestCardProps) {
   const [loading, setLoading] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [cancelMotivo, setCancelMotivo] = useState("");
   const [codigoRastreio, setCodigoRastreio] = useState("");
   const [meioEnvio, setMeioEnvio] = useState<MeioEnvio>("correios");
   const [observacaoEnvio, setObservacaoEnvio] = useState("");
@@ -108,11 +117,24 @@ export function DonorRequestCard({
     );
 
   const handleCancel = async () => {
+    if (isAdmin && cancelMotivo.trim().length < 10) {
+      toast({
+        title: "Motivo obrigatório",
+        description: "Informe o motivo do cancelamento (mínimo 10 caracteres).",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setLoading(true);
     try {
-      const { error } = await cancelarSolicitacao(solicitacao.id);
+      const { error } = await cancelarSolicitacao(
+        solicitacao.id,
+        isAdmin ? cancelMotivo.trim() : null
+      );
       if (error) throw error;
       toast({ title: "Solicitação cancelada", description: "Cancelamento realizado." });
+      setCancelMotivo("");
       onUpdate();
     } catch (error) {
       toast({
@@ -215,6 +237,46 @@ export function DonorRequestCard({
             )}
           </div>
         </div>
+
+        {adminMeta && (
+          <div className="pt-2 border-t space-y-2">
+            <p className="text-sm font-medium">Participantes</p>
+            <p className="text-sm text-muted-foreground">
+              Consumidor:{" "}
+              <span className="text-foreground">
+                {adminMeta.consumidor?.nome_completo || "—"} (
+                {adminMeta.consumidor?.email || solicitacao.consumidor_id.slice(0, 8)})
+              </span>
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Doador:{" "}
+              <span className="text-foreground">
+                {adminMeta.doador
+                  ? `${adminMeta.doador.nome_completo || "—"} (${adminMeta.doador.email})`
+                  : "—"}
+              </span>
+            </p>
+            {adminMeta.timeline && adminMeta.timeline.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {adminMeta.timeline.map((f) => (
+                  <span
+                    key={f.fase}
+                    className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs ${
+                      f.emAndamento ? "border-primary text-primary" : ""
+                    }`}
+                  >
+                    {f.fase}: {f.dias}d{f.emAndamento ? " · agora" : ""}
+                  </span>
+                ))}
+              </div>
+            )}
+            {solicitacao.cancelamento_motivo && (
+              <p className="text-xs text-destructive">
+                Motivo cancelamento: {solicitacao.cancelamento_motivo}
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="pt-2 border-t">
           <p className="text-sm font-medium mb-1">Justificativa:</p>
@@ -397,14 +459,33 @@ export function DonorRequestCard({
           </CardFooter>
         )}
 
-      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+      <AlertDialog
+        open={confirmOpen}
+        onOpenChange={(open) => {
+          setConfirmOpen(open);
+          if (!open) setCancelMotivo("");
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Cancelar esta solicitação?</AlertDialogTitle>
             <AlertDialogDescription>
               A solicitação de &quot;{solicitacao.livro_titulo}&quot; será cancelada.
+              {isAdmin && " Como administrador, informe o motivo abaixo."}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {isAdmin && (
+            <div className="space-y-2">
+              <Label htmlFor={`motivo-cancel-${solicitacao.id}`}>Motivo do cancelamento</Label>
+              <Textarea
+                id={`motivo-cancel-${solicitacao.id}`}
+                value={cancelMotivo}
+                onChange={(e) => setCancelMotivo(e.target.value)}
+                placeholder="Descreva o motivo (mínimo 10 caracteres)..."
+                className="min-h-[80px]"
+              />
+            </div>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={loading}>Manter</AlertDialogCancel>
             <AlertDialogAction
@@ -412,7 +493,7 @@ export function DonorRequestCard({
                 e.preventDefault();
                 handleCancel();
               }}
-              disabled={loading}
+              disabled={loading || (isAdmin && cancelMotivo.trim().length < 10)}
             >
               Sim, cancelar
             </AlertDialogAction>

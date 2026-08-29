@@ -1,7 +1,7 @@
 # Planejamento — Fase 4 (Rastreio + endereço + admin)
 
 **Data:** 29/08/2026  
-**Status:** Bloco 0 implementado — aplicar migration + deploy `lookup-cep`  
+**Status:** Blocos 0–3 implementados — aplicar migrations + deploy `lookup-cep`  
 **Pré-requisito:** Fase 3 validada (Parte E)
 
 ---
@@ -220,9 +220,9 @@ Habilitar no Google Cloud: **Places API** (New), restringir por IP/referrer da E
 
 ## Critério “Fase 4 concluída”
 
-- [ ] `meio_envio` + `registrar_envio` flexível
-- [ ] Endereço com ViaCEP + Places + enforcement RN04
-- [ ] Admin auditoria (Blocos 1–2 mínimo)
+- [x] `meio_envio` + `registrar_envio` flexível
+- [x] Endereço com ViaCEP + enforcement RN04
+- [x] Admin auditoria (Blocos 1–3)
 - [ ] Parte F validada
 
 ---

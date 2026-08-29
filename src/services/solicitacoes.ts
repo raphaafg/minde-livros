@@ -8,8 +8,11 @@ export async function aceitarSolicitacao(id: string) {
   return supabase.rpc("aceitar_solicitacao", { p_solicitacao_id: id });
 }
 
-export async function cancelarSolicitacao(id: string) {
-  return supabase.rpc("cancelar_solicitacao", { p_solicitacao_id: id });
+export async function cancelarSolicitacao(id: string, motivo?: string | null) {
+  return supabase.rpc("cancelar_solicitacao", {
+    p_solicitacao_id: id,
+    p_motivo: motivo ?? null,
+  });
 }
 
 export async function registrarCompra(id: string) {
