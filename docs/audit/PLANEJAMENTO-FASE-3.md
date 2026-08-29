@@ -166,4 +166,4 @@ CPF/renda/data nascimento, Open Library, excluir perfil, editar solicitação, R
 
 ## Próximo passo
 
-**Fase 4 — Admin robusto + auditoria:** [`PLANEJAMENTO-FASE-4-ADMIN-AUDITORIA.md`](PLANEJAMENTO-FASE-4-ADMIN-AUDITORIA.md)
+**Fase 4 — admin + rastreio + endereço:** [`PLANEJAMENTO-FASE-4.md`](PLANEJAMENTO-FASE-4.md)

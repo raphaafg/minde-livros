@@ -179,7 +179,7 @@ const Doar = () => {
                     <AlertTitle>Perfil incompleto (RN04)</AlertTitle>
                     <AlertDescription className="space-y-2">
                       <p>
-                        Complete nome, telefone e endereço para aceitar doações.
+                        Complete nome, telefone e endereço (valide o CEP) para aceitar doações.
                         Você ainda pode ver as solicitações disponíveis.
                       </p>
                       <Button variant="outline" size="sm" asChild>

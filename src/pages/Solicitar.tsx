@@ -95,7 +95,7 @@ const Solicitar = () => {
                 <AlertTitle>Perfil incompleto (RN04)</AlertTitle>
                 <AlertDescription className="space-y-2">
                   <p>
-                    Preencha nome, telefone e endereço antes de solicitar um livro.
+                    Preencha nome, telefone e endereço (valide o CEP) antes de solicitar um livro.
                   </p>
                   <Button variant="outline" size="sm" asChild>
                     <Link to="/perfil">Completar perfil</Link>

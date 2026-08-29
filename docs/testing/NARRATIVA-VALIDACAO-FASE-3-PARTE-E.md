@@ -125,4 +125,4 @@
 
 ## Evolução admin (Fase 4)
 
-Auditoria completa, usuários, dias por status → [`../audit/PLANEJAMENTO-FASE-4-ADMIN-AUDITORIA.md`](../audit/PLANEJAMENTO-FASE-4-ADMIN-AUDITORIA.md)
+**Fase 4 — admin + rastreio + endereço:** [`PLANEJAMENTO-FASE-4.md`](../audit/PLANEJAMENTO-FASE-4.md)

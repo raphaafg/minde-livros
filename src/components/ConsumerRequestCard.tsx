@@ -25,6 +25,7 @@ import {
   registrarAvaliacao,
   type Solicitacao,
 } from "@/services/solicitacoes";
+import { MEIO_ENVIO_LABELS, trackingLink, type MeioEnvio } from "@/lib/tracking";
 
 interface ConsumerRequestCardProps {
   solicitacao: Solicitacao;
@@ -132,19 +133,42 @@ export function ConsumerRequestCard({ solicitacao, onUpdate }: ConsumerRequestCa
           </div>
         </div>
 
-        {solicitacao.codigo_rastreio && (
-          <p className="text-sm flex items-center gap-2">
-            <Truck className="h-4 w-4 text-primary" />
-            Rastreio:{" "}
-            <a
-              href={`https://rastreamento.correios.com.br/app/index.php?objeto=${solicitacao.codigo_rastreio}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono underline hover:text-primary"
-            >
-              {solicitacao.codigo_rastreio}
-            </a>
-          </p>
+        {(solicitacao.status === "enviada" || solicitacao.status === "entregue") &&
+          (solicitacao.codigo_rastreio || solicitacao.observacao_envio) && (
+          <div className="text-sm space-y-1">
+            {solicitacao.meio_envio && (
+              <p className="text-muted-foreground">
+                Envio: {MEIO_ENVIO_LABELS[solicitacao.meio_envio as MeioEnvio] ?? solicitacao.meio_envio}
+              </p>
+            )}
+            {solicitacao.codigo_rastreio && (
+              <p className="flex items-center gap-2 flex-wrap">
+                <Truck className="h-4 w-4 text-primary shrink-0" />
+                Rastreio:{" "}
+                {trackingLink(
+                  solicitacao.meio_envio as MeioEnvio,
+                  solicitacao.codigo_rastreio
+                ) ? (
+                  <a
+                    href={trackingLink(
+                      solicitacao.meio_envio as MeioEnvio,
+                      solicitacao.codigo_rastreio
+                    )!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono underline hover:text-primary"
+                  >
+                    {solicitacao.codigo_rastreio}
+                  </a>
+                ) : (
+                  <span className="font-mono">{solicitacao.codigo_rastreio}</span>
+                )}
+              </p>
+            )}
+            {solicitacao.observacao_envio && (
+              <p className="text-muted-foreground">{solicitacao.observacao_envio}</p>
+            )}
+          </div>
         )}
 
         <p className="text-xs text-muted-foreground flex items-center gap-2">

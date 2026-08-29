@@ -16,10 +16,17 @@ export async function registrarCompra(id: string) {
   return supabase.rpc("registrar_compra", { p_solicitacao_id: id });
 }
 
-export async function registrarEnvio(id: string, codigoRastreio: string) {
+export async function registrarEnvio(
+  id: string,
+  meioEnvio: string,
+  codigoRastreio: string | null,
+  observacaoEnvio: string | null
+) {
   return supabase.rpc("registrar_envio", {
     p_solicitacao_id: id,
+    p_meio_envio: meioEnvio,
     p_codigo_rastreio: codigoRastreio,
+    p_observacao_envio: observacaoEnvio,
   });
 }
 

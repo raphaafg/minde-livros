@@ -1,7 +1,9 @@
 # Planejamento — Fase 4 (Admin robusto + auditoria)
 
+> **Documento consolidado:** ver [`PLANEJAMENTO-FASE-4.md`](PLANEJAMENTO-FASE-4.md) — inclui rastreio flexível, endereço verificado e admin.
+
 **Data:** 29/08/2026  
-**Status:** Proposta — aguardando priorização  
+**Status:** Subsumido em PLANEJAMENTO-FASE-4.md  
 **Pré-requisito:** Fase 3 validada (Parte E E1–E7)
 
 ---

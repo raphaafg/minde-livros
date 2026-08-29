@@ -22,14 +22,20 @@ export async function updateProfile(
     nome_completo: string;
     telefone: string;
     endereco: Endereco;
-  }
+  },
+  options?: { enderecoValidadoViaCep?: boolean }
 ): Promise<Profile> {
-  const endereco = {
+  const endereco: Endereco = {
     ...payload.endereco,
     cep: normalizeCep(payload.endereco.cep),
     estado: payload.endereco.estado.toUpperCase(),
     complemento: payload.endereco.complemento?.trim() || undefined,
   };
+
+  if (options?.enderecoValidadoViaCep) {
+    endereco.fonte = "viacep";
+    endereco.validado_em = new Date().toISOString();
+  }
 
   const { data, error } = await supabase
     .from("profiles")

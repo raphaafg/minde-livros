@@ -41,7 +41,8 @@
 - **[Resultados Parte E](testing/resultados-parte-e-2026-08-29.md)** — **Fase 3 validada (29/08/2026).**
 - **[SQL Kit Parte E](testing/sql-kit-parte-e.sql)** — admin de teste, RN04.
 - **[Fase 3 — correções](audit/FASE-3-CORRECOES.md)** — perfil completo, `/admin`, RF10.
-- **[Planejamento Fase 4](audit/PLANEJAMENTO-FASE-4-ADMIN-AUDITORIA.md)** — admin robusto + auditoria (futuro).
+- **[Planejamento Fase 4](audit/PLANEJAMENTO-FASE-4.md)** — rastreio flexível, endereço (ViaCEP/Google), admin auditoria.
+- **[Planejamento Fase 5](audit/PLANEJAMENTO-FASE-5-UI-UX.md)** — UI/UX site (futuro).
 
 ## Rastreabilidade
 

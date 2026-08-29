@@ -81,6 +81,8 @@ export type Database = {
           livro_editora: string | null
           livro_isbn: string | null
           livro_titulo: string
+          meio_envio: string | null
+          observacao_envio: string | null
           status: string
           updated_at: string
         }
@@ -104,7 +106,9 @@ export type Database = {
           livro_capa_url?: string | null
           livro_editora?: string | null
           livro_isbn?: string | null
-          livro_titulo?: string
+          livro_titulo: string
+          meio_envio?: string | null
+          observacao_envio?: string | null
           status?: string
           updated_at?: string
         }
@@ -129,6 +133,8 @@ export type Database = {
           livro_editora?: string | null
           livro_isbn?: string | null
           livro_titulo?: string
+          meio_envio?: string | null
+          observacao_envio?: string | null
           status?: string
           updated_at?: string
         }
@@ -162,6 +168,8 @@ export type Database = {
           livro_editora: string | null
           livro_isbn: string | null
           livro_titulo: string
+          meio_envio: string | null
+          observacao_envio: string | null
           status: string
           updated_at: string
         }
@@ -189,6 +197,8 @@ export type Database = {
           livro_editora: string | null
           livro_isbn: string | null
           livro_titulo: string
+          meio_envio: string | null
+          observacao_envio: string | null
           status: string
           updated_at: string
         }
@@ -232,6 +242,8 @@ export type Database = {
           livro_editora: string | null
           livro_isbn: string | null
           livro_titulo: string
+          meio_envio: string | null
+          observacao_envio: string | null
           status: string
           updated_at: string
         }
@@ -267,6 +279,8 @@ export type Database = {
           livro_editora: string | null
           livro_isbn: string | null
           livro_titulo: string
+          meio_envio: string | null
+          observacao_envio: string | null
           status: string
           updated_at: string
         }
@@ -294,12 +308,19 @@ export type Database = {
           livro_editora: string | null
           livro_isbn: string | null
           livro_titulo: string
+          meio_envio: string | null
+          observacao_envio: string | null
           status: string
           updated_at: string
         }
       }
       registrar_envio: {
-        Args: { p_solicitacao_id: string; p_codigo_rastreio: string }
+        Args: {
+          p_solicitacao_id: string
+          p_meio_envio: string
+          p_codigo_rastreio?: string | null
+          p_observacao_envio?: string | null
+        }
         Returns: {
           avaliacao_consumidor: number | null
           avaliacao_doador: number | null
@@ -321,6 +342,8 @@ export type Database = {
           livro_editora: string | null
           livro_isbn: string | null
           livro_titulo: string
+          meio_envio: string | null
+          observacao_envio: string | null
           status: string
           updated_at: string
         }

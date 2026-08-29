@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,7 +20,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { updateProfile } from "@/services/profiles";
 import { perfilFormSchema, type PerfilFormValues } from "@/lib/perfil-schema";
-import { ESTADOS_BR, parseEndereco } from "@/types/perfil";
+import { ESTADOS_BR, isEnderecoValidado, normalizeCep, parseEndereco } from "@/types/perfil";
+import { lookupCep } from "@/services/viacep";
 import { getErrorMessage } from "@/lib/errors";
 import { toast } from "@/hooks/use-toast";
 import { User, MapPin, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
@@ -29,6 +30,8 @@ const Perfil = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const { profile, loading, isComplete, reload } = useProfile(user?.id);
+  const [cepValidado, setCepValidado] = useState(false);
+  const [cepLoading, setCepLoading] = useState(false);
 
   const form = useForm<PerfilFormValues>({
     resolver: zodResolver(perfilFormSchema),
@@ -69,18 +72,61 @@ const Perfil = () => {
         cep: endereco?.cep ?? "",
       },
     });
+    setCepValidado(isEnderecoValidado(endereco));
   }, [profile, form]);
+
+  const handleBuscarCep = async () => {
+    const cep = form.getValues("endereco.cep");
+    if (normalizeCep(cep).length !== 8) {
+      toast({
+        title: "CEP inválido",
+        description: "Informe um CEP com 8 dígitos.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setCepLoading(true);
+    setCepValidado(false);
+    try {
+      const result = await lookupCep(cep);
+      form.setValue("endereco.cep", result.cep);
+      form.setValue("endereco.logradouro", result.logradouro);
+      form.setValue("endereco.bairro", result.bairro);
+      form.setValue("endereco.cidade", result.cidade);
+      form.setValue("endereco.estado", result.estado as PerfilFormValues["endereco"]["estado"]);
+      if (result.complemento && !form.getValues("endereco.complemento")) {
+        form.setValue("endereco.complemento", result.complemento);
+      }
+      setCepValidado(true);
+      toast({ title: "CEP encontrado", description: "Confira o endereço e informe o número." });
+    } catch (error) {
+      toast({
+        title: "CEP não encontrado",
+        description: getErrorMessage(error, "Não foi possível validar o CEP."),
+        variant: "destructive",
+      });
+    } finally {
+      setCepLoading(false);
+    }
+  };
 
   const onSubmit = async (values: PerfilFormValues) => {
     if (!user) return;
+    if (!cepValidado) {
+      toast({
+        title: "Valide o CEP",
+        description: "Busque o CEP antes de salvar para confirmar que o endereço existe.",
+        variant: "destructive",
+      });
+      return;
+    }
     try {
-      await updateProfile(user.id, values);
+      await updateProfile(user.id, values, { enderecoValidadoViaCep: true });
       await reload();
       toast({
         title: "Perfil salvo!",
-        description: isComplete
-          ? "Suas informações foram atualizadas."
-          : "Perfil completo! Agora você pode solicitar ou doar livros.",
+        description: "Suas informações foram atualizadas.",
       });
     } catch (error) {
       toast({
@@ -119,7 +165,7 @@ const Perfil = () => {
               <AlertCircle className="h-4 w-4" />
               <AlertTitle>Perfil incompleto</AlertTitle>
               <AlertDescription>
-                Preencha nome, telefone e endereço para solicitar livros ou aceitar doações.
+                Preencha nome, telefone e valide o CEP (ViaCEP) antes de salvar.
               </AlertDescription>
             </Alert>
           )}
@@ -169,8 +215,44 @@ const Perfil = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-2 space-y-2">
+                    <Label htmlFor="cep">CEP</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        id="cep"
+                        placeholder="00000-000"
+                        {...form.register("endereco.cep", {
+                          onChange: () => setCepValidado(false),
+                        })}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleBuscarCep}
+                        disabled={cepLoading}
+                      >
+                        {cepLoading ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          "Buscar CEP"
+                        )}
+                      </Button>
+                    </div>
+                    {cepValidado && (
+                      <p className="text-xs text-green-600 flex items-center gap-1">
+                        <CheckCircle2 className="h-3 w-3" />
+                        CEP validado via ViaCEP
+                      </p>
+                    )}
+                    {form.formState.errors.endereco?.cep && (
+                      <p className="text-sm text-destructive">
+                        {form.formState.errors.endereco.cep.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="md:col-span-2 space-y-2">
                     <Label htmlFor="logradouro">Logradouro</Label>
-                    <Input id="logradouro" {...form.register("endereco.logradouro")} />
+                    <Input id="logradouro" readOnly={cepValidado} {...form.register("endereco.logradouro")} />
                     {form.formState.errors.endereco?.logradouro && (
                       <p className="text-sm text-destructive">
                         {form.formState.errors.endereco.logradouro.message}
@@ -195,7 +277,7 @@ const Perfil = () => {
 
                   <div className="space-y-2">
                     <Label htmlFor="bairro">Bairro</Label>
-                    <Input id="bairro" {...form.register("endereco.bairro")} />
+                    <Input id="bairro" readOnly={cepValidado} {...form.register("endereco.bairro")} />
                     {form.formState.errors.endereco?.bairro && (
                       <p className="text-sm text-destructive">
                         {form.formState.errors.endereco.bairro.message}
@@ -205,7 +287,7 @@ const Perfil = () => {
 
                   <div className="space-y-2">
                     <Label htmlFor="cidade">Cidade</Label>
-                    <Input id="cidade" {...form.register("endereco.cidade")} />
+                    <Input id="cidade" readOnly={cepValidado} {...form.register("endereco.cidade")} />
                     {form.formState.errors.endereco?.cidade && (
                       <p className="text-sm text-destructive">
                         {form.formState.errors.endereco.cidade.message}
@@ -217,6 +299,7 @@ const Perfil = () => {
                     <Label>Estado</Label>
                     <Select
                       value={form.watch("endereco.estado")}
+                      disabled={cepValidado}
                       onValueChange={(v) =>
                         form.setValue("endereco.estado", v as PerfilFormValues["endereco"]["estado"])
                       }
@@ -238,19 +321,13 @@ const Perfil = () => {
                       </p>
                     )}
                   </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="cep">CEP</Label>
-                    <Input id="cep" placeholder="00000-000" {...form.register("endereco.cep")} />
-                    {form.formState.errors.endereco?.cep && (
-                      <p className="text-sm text-destructive">
-                        {form.formState.errors.endereco.cep.message}
-                      </p>
-                    )}
-                  </div>
                 </div>
 
-                <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={form.formState.isSubmitting || !cepValidado}
+                >
                   {form.formState.isSubmitting ? (
                     <>
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />

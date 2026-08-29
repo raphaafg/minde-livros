@@ -3,6 +3,14 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +23,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
-import { validateTrackingCode } from "@/lib/tracking";
+import { validateEnvio, MEIO_ENVIO_LABELS, type MeioEnvio } from "@/lib/tracking";
 import { BookOpen, User, Calendar, MapPin, Phone, Package, Truck } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -51,6 +59,8 @@ export function DonorRequestCard({
   const [loading, setLoading] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [codigoRastreio, setCodigoRastreio] = useState("");
+  const [meioEnvio, setMeioEnvio] = useState<MeioEnvio>("correios");
+  const [observacaoEnvio, setObservacaoEnvio] = useState("");
   const [dadosEntrega, setDadosEntrega] = useState<DadosEntrega | null>(null);
   const { toast } = useToast();
 
@@ -125,10 +135,10 @@ export function DonorRequestCard({
     );
 
   const handleRegistrarEnvio = () => {
-    const validation = validateTrackingCode(codigoRastreio);
+    const validation = validateEnvio(meioEnvio, codigoRastreio, observacaoEnvio);
     if (!validation.valid) {
       toast({
-        title: "Código inválido",
+        title: "Dados de envio inválidos",
         description: validation.message,
         variant: "destructive",
       });
@@ -136,9 +146,17 @@ export function DonorRequestCard({
     }
 
     runAction(
-      () => registrarEnvio(solicitacao.id, validation.normalized),
+      () =>
+        registrarEnvio(
+          solicitacao.id,
+          meioEnvio,
+          validation.codigo,
+          validation.observacao
+        ),
       "Envio registrado!",
-      `Rastreio: ${validation.normalized}`,
+      meioEnvio === "entrega_direta"
+        ? "Entrega direta registrada."
+        : `Rastreio: ${validation.codigo}`,
       "Não foi possível registrar o envio."
     );
   };
@@ -222,11 +240,23 @@ export function DonorRequestCard({
           </div>
         )}
 
-        {solicitacao.codigo_rastreio && (
-          <p className="text-sm flex items-center gap-2">
-            <Truck className="h-4 w-4 text-primary" />
-            Rastreio: <span className="font-mono">{solicitacao.codigo_rastreio}</span>
-          </p>
+        {(solicitacao.codigo_rastreio || solicitacao.observacao_envio) && (
+          <div className="text-sm space-y-1">
+            {solicitacao.meio_envio && (
+              <p className="text-muted-foreground">
+                Envio: {MEIO_ENVIO_LABELS[solicitacao.meio_envio as MeioEnvio] ?? solicitacao.meio_envio}
+              </p>
+            )}
+            {solicitacao.codigo_rastreio && (
+              <p className="flex items-center gap-2">
+                <Truck className="h-4 w-4 text-primary" />
+                Rastreio: <span className="font-mono">{solicitacao.codigo_rastreio}</span>
+              </p>
+            )}
+            {solicitacao.observacao_envio && (
+              <p className="text-muted-foreground">{solicitacao.observacao_envio}</p>
+            )}
+          </div>
         )}
 
         <p className="text-xs text-muted-foreground flex items-center gap-2">
@@ -284,17 +314,65 @@ export function DonorRequestCard({
       {showActions && solicitacao.status === "comprada" && (
         <CardFooter className="flex-col gap-3">
           <div className="w-full space-y-2">
-            <Label htmlFor={`rastreio-${solicitacao.id}`}>Código de rastreio</Label>
-            <Input
-              id={`rastreio-${solicitacao.id}`}
-              placeholder="Ex: AA123456789BR"
-              value={codigoRastreio}
-              onChange={(e) => setCodigoRastreio(e.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">
-              Formato Correios (S10) ou código alfanumérico de 8–32 caracteres.
-            </p>
+            <Label htmlFor={`meio-${solicitacao.id}`}>Como o livro será enviado?</Label>
+            <Select value={meioEnvio} onValueChange={(v) => setMeioEnvio(v as MeioEnvio)}>
+              <SelectTrigger id={`meio-${solicitacao.id}`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.keys(MEIO_ENVIO_LABELS) as MeioEnvio[]).map((key) => (
+                  <SelectItem key={key} value={key}>
+                    {MEIO_ENVIO_LABELS[key]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+
+          {meioEnvio !== "entrega_direta" && (
+            <div className="w-full space-y-2">
+              <Label htmlFor={`rastreio-${solicitacao.id}`}>Código de rastreio</Label>
+              <Input
+                id={`rastreio-${solicitacao.id}`}
+                placeholder={
+                  meioEnvio === "correios" ? "Ex: AA123456789BR" : "Código da transportadora"
+                }
+                value={codigoRastreio}
+                onChange={(e) => setCodigoRastreio(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                {meioEnvio === "correios"
+                  ? "Formato Correios (S10) com dígito verificador."
+                  : "Código alfanumérico da transportadora (4–64 caracteres)."}
+              </p>
+            </div>
+          )}
+
+          {meioEnvio === "entrega_direta" && (
+            <div className="w-full space-y-2">
+              <Label htmlFor={`obs-${solicitacao.id}`}>Como será a entrega?</Label>
+              <Textarea
+                id={`obs-${solicitacao.id}`}
+                placeholder="Ex: Entrega combinada pessoalmente no campus..."
+                value={observacaoEnvio}
+                onChange={(e) => setObservacaoEnvio(e.target.value)}
+                className="min-h-[80px]"
+              />
+            </div>
+          )}
+
+          {meioEnvio !== "entrega_direta" && (
+            <div className="w-full space-y-2">
+              <Label htmlFor={`obs-opt-${solicitacao.id}`}>Observação (opcional)</Label>
+              <Input
+                id={`obs-opt-${solicitacao.id}`}
+                placeholder="Link de rastreio, transportadora..."
+                value={observacaoEnvio}
+                onChange={(e) => setObservacaoEnvio(e.target.value)}
+              />
+            </div>
+          )}
+
           <Button onClick={handleRegistrarEnvio} disabled={loading} className="w-full">
             <Truck className="h-4 w-4 mr-2" />
             {loading ? "Registrando..." : "Registrar envio"}

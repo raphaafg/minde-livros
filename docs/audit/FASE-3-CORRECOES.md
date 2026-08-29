@@ -84,7 +84,7 @@ perfil_completo(user) :=
 
 CPF, renda, data de nascimento, Open Library, RN05, CI automatizado.
 
-**Admin avançado (auditoria, usuários, timelines):** Fase 4 — [`PLANEJAMENTO-FASE-4-ADMIN-AUDITORIA.md`](PLANEJAMENTO-FASE-4-ADMIN-AUDITORIA.md)
+**Fase 4 — admin + rastreio + endereço:** [`PLANEJAMENTO-FASE-4.md`](PLANEJAMENTO-FASE-4.md)
 
 ---
 

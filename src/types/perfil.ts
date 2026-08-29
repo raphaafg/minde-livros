@@ -6,6 +6,9 @@ export interface Endereco {
   cidade: string;
   estado: string;
   cep: string;
+  /** Preenchido após consulta ViaCEP bem-sucedida */
+  fonte?: "viacep";
+  validado_em?: string;
 }
 
 export const ESTADOS_BR = [
@@ -35,7 +38,14 @@ export function parseEndereco(raw: unknown): Endereco | null {
     cidade: String(e.cidade ?? ""),
     estado: String(e.estado ?? "").toUpperCase(),
     cep: normalizeCep(String(e.cep ?? "")),
+    fonte: e.fonte === "viacep" ? "viacep" : undefined,
+    validado_em: e.validado_em ? String(e.validado_em) : undefined,
   };
+}
+
+export function isEnderecoValidado(endereco: Endereco | null): boolean {
+  if (!endereco) return false;
+  return endereco.fonte === "viacep" && !!endereco.validado_em?.trim();
 }
 
 export function isPerfilCompleto(profile: {
@@ -54,7 +64,8 @@ export function isPerfilCompleto(profile: {
     !!endereco.bairro.trim() &&
     !!endereco.cidade.trim() &&
     !!endereco.estado.trim() &&
-    endereco.cep.length === 8
+    endereco.cep.length === 8 &&
+    isEnderecoValidado(endereco)
   );
 }
 
