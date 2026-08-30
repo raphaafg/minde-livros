@@ -12,6 +12,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { StaggerItem } from "@/components/common/Stagger";
+import { RequestGridSkeleton, StatsRowSkeleton } from "@/components/common/skeletons";
 import { BookOpen } from "lucide-react";
 import type { Solicitacao } from "@/services/solicitacoes";
 
