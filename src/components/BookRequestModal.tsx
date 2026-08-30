@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Calendar, Building2, User } from "lucide-react";
+import { BookCover } from "@/components/common/BookCover";
+import { Calendar, Building2, User } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { getErrorMessage } from "@/lib/errors";
@@ -97,19 +98,7 @@ export function BookRequestModal({
           <form onSubmit={(e) => { e.preventDefault(); void handleSubmit(); }} className="space-y-6">
             {/* Book Details */}
             <div className="flex gap-4 p-4 bg-muted/50 rounded-lg">
-              <div className="flex-shrink-0">
-                {book.thumbnail ? (
-                  <img
-                    src={book.thumbnail}
-                    alt={`Capa do livro ${book.title}`}
-                    className="w-20 h-28 object-cover rounded border"
-                  />
-                ) : (
-                  <div className="w-20 h-28 bg-background rounded border flex items-center justify-center">
-                    <BookOpen className="w-8 h-8 text-muted-foreground" />
-                  </div>
-                )}
-              </div>
+              <BookCover src={book.thumbnail} alt="" />
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-lg mb-2">{book.title}</h3>
                 <div className="space-y-2 text-sm text-muted-foreground">

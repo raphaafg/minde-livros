@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -15,8 +15,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DonorRequestCard } from "@/components/DonorRequestCard";
-import { AdminUsersPanel } from "@/components/AdminUsersPanel";
-import { AdminAuditPanel } from "@/components/AdminAuditPanel";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,6 +31,13 @@ import { StatCard } from "@/components/common/StatCard";
 import { StaggerItem } from "@/components/common/Stagger";
 import { ListRowsSkeleton, StatsRowSkeleton } from "@/components/common/skeletons";
 import { statsGridClassName } from "@/lib/card-styles";
+
+const AdminUsersPanel = lazy(() =>
+  import("@/components/AdminUsersPanel").then((m) => ({ default: m.AdminUsersPanel })),
+);
+const AdminAuditPanel = lazy(() =>
+  import("@/components/AdminAuditPanel").then((m) => ({ default: m.AdminAuditPanel })),
+);
 
 type Solicitacao = Tables<"solicitacoes">;
 
@@ -298,11 +303,15 @@ const Admin = () => {
             </TabsContent>
 
             <TabsContent value="usuarios">
-              <AdminUsersPanel />
+              <Suspense fallback={<ListRowsSkeleton count={5} />}>
+                <AdminUsersPanel />
+              </Suspense>
             </TabsContent>
 
             <TabsContent value="auditoria">
-              <AdminAuditPanel />
+              <Suspense fallback={<ListRowsSkeleton count={6} />}>
+                <AdminAuditPanel />
+              </Suspense>
             </TabsContent>
           </Tabs>
           </div>

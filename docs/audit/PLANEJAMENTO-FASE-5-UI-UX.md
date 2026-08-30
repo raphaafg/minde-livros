@@ -459,12 +459,19 @@ Optimistic UI de bloquear conta **não** entrou: é mutação administrativa com
 
 ---
 
-### Bloco 5.8 — Performance
+### Bloco 5.8 — Performance ✅ concluído (29/08/2026)
 
-1. `React.lazy` + `Suspense` nas 10 rotas
-2. Lazy nos painéis Admin por aba
-3. Imagem hero otimizada + `loading="lazy"` + `width`/`height` em todas as `<img>`
-4. Verificar bundle (hoje 714 kB) e imagem (hoje 1,8 MB)
+**Rotas lazy.** A Home (`Index`) permanece eager — é o LCP. As outras 9 rotas usam `React.lazy` + `Suspense`. O fallback (`RouteFallback`) mantém o header e um esqueleto de `PageHeader`, para a barra não piscar. Auth tem fallback próprio: aquela tela não tem header.
+
+**Admin por aba.** `AdminUsersPanel` e `AdminAuditPanel` só baixam quando a aba abre. A lista de solicitações, que é o recorte padrão, não paga esses chunks.
+
+**Imagens.** Hero da Home já estava em WebP 47 kB com `eager` + dimensões (5.3). A última `<img>` solta era a capa do `BookRequestModal` — passou a `BookCover` (`lazy` + caixa reservada). Não restam `<img>` sem dimensões.
+
+**Bundle.** Chunk principal 746 kB → 348 kB (gzip 220 → 103). React/router em chunk próprio (162 kB / gzip 53). Páginas internas 3–12 kB; Perfil 87 kB (form + Select). Aviso de 500 kB do Vite saiu.
+
+`recharts` continua só em `ui/chart.tsx`, que ninguém importa — não entra no bundle. Não removemos o arquivo: é primitva shadcn para se algum gráfico aparecer.
+
+**Validação:** `eslint` 0 erros · `build` ✓ (sem aviso de chunk >500 kB)
 
 ---
 
@@ -520,7 +527,7 @@ Ao final de **cada** bloco:
 - [ ] Motion system aplicado, respeitando `prefers-reduced-motion`
 - [ ] A1–A9 corrigidos
 - [x] Headings e grids responsivos
-- [ ] Rotas com lazy loading; hero otimizado
+- [x] Rotas com lazy loading; hero otimizado
 - [ ] Home com stats reais
 - [ ] `npm run lint` + `build` verdes
 - [ ] Parte G documentada

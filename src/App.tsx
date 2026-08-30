@@ -1,19 +1,22 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/hooks/useAuth";
+import { RouteFallback, AuthFallback } from "@/components/common/RouteFallback";
 import Index from "./pages/Index";
-import ComoFunciona from "./pages/ComoFunciona";
-import Contato from "./pages/Contato";
-import Solicitar from "./pages/Solicitar";
-import Doar from "./pages/Doar";
-import Auth from "./pages/Auth";
-import MinhasSolicitacoes from "./pages/MinhasSolicitacoes";
-import Perfil from "./pages/Perfil";
-import Admin from "./pages/Admin";
-import NotFound from "./pages/NotFound";
+
+const ComoFunciona = lazy(() => import("./pages/ComoFunciona"));
+const Contato = lazy(() => import("./pages/Contato"));
+const Solicitar = lazy(() => import("./pages/Solicitar"));
+const Doar = lazy(() => import("./pages/Doar"));
+const Auth = lazy(() => import("./pages/Auth"));
+const MinhasSolicitacoes = lazy(() => import("./pages/MinhasSolicitacoes"));
+const Perfil = lazy(() => import("./pages/Perfil"));
+const Admin = lazy(() => import("./pages/Admin"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
@@ -26,19 +29,28 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/como-funciona" element={<ComoFunciona />} />
-              <Route path="/solicitar" element={<Solicitar />} />
-              <Route path="/minhas-solicitacoes" element={<MinhasSolicitacoes />} />
-              <Route path="/doar" element={<Doar />} />
-              <Route path="/contato" element={<Contato />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/perfil" element={<Perfil />} />
-              <Route path="/admin" element={<Admin />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/como-funciona" element={<ComoFunciona />} />
+                <Route path="/solicitar" element={<Solicitar />} />
+                <Route path="/minhas-solicitacoes" element={<MinhasSolicitacoes />} />
+                <Route path="/doar" element={<Doar />} />
+                <Route path="/contato" element={<Contato />} />
+                <Route
+                  path="/auth"
+                  element={
+                    <Suspense fallback={<AuthFallback />}>
+                      <Auth />
+                    </Suspense>
+                  }
+                />
+                <Route path="/perfil" element={<Perfil />} />
+                <Route path="/admin" element={<Admin />} />
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
           </BrowserRouter>
         </TooltipProvider>
       </AuthProvider>
