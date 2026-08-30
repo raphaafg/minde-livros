@@ -151,7 +151,9 @@ const Perfil = () => {
             <User className="h-12 w-12 mx-auto mb-4 text-primary" />
             <h1 className="text-3xl font-bold">Meu Perfil</h1>
             <p className="text-muted-foreground mt-2">
-              Dados necessários para solicitar ou receber livros
+              {profile?.tipo_usuario === "doador"
+                ? "Dados necessários para aceitar e enviar doações"
+                : "Dados necessários para solicitar e receber livros"}
             </p>
           </div>
 
@@ -184,7 +186,9 @@ const Perfil = () => {
               <CheckCircle2 className="h-4 w-4 text-success" />
               <AlertTitle>Perfil completo</AlertTitle>
               <AlertDescription>
-                Você pode solicitar e participar de doações normalmente.
+                {profile?.tipo_usuario === "doador"
+                  ? "Você pode aceitar doações normalmente."
+                  : "Você pode solicitar livros normalmente."}
               </AlertDescription>
             </Alert>
           )}

@@ -1,12 +1,8 @@
 import { Link } from "react-router-dom";
 import { Mail, MessageCircle, Instagram } from "lucide-react";
-
-const quickLinks = [
-  { label: "Como Funciona", href: "/como-funciona" },
-  { label: "Solicitar Livro", href: "/solicitar" },
-  { label: "Doar Livro", href: "/doar" },
-  { label: "Contato", href: "/contato" },
-];
+import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
+import { footerLinksForRole } from "@/lib/nav";
 
 const socialLinks = [
   { label: "WhatsApp", href: "https://wa.me/5511999999999", icon: MessageCircle },
@@ -15,6 +11,9 @@ const socialLinks = [
 ];
 
 const Footer = () => {
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
+  const quickLinks = footerLinksForRole(profile?.tipo_usuario, Boolean(user));
   return (
     <footer className="border-t bg-muted/40">
       <div className="container mx-auto py-14">

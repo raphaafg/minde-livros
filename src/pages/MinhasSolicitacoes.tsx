@@ -37,14 +37,13 @@ const MinhasSolicitacoes = () => {
     try {
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
-        .select("tipo_usuario, is_admin")
+        .select("tipo_usuario")
         .eq("user_id", user.id)
         .single();
 
       if (profileError) throw profileError;
 
-      const podeAcessar =
-        profile?.tipo_usuario === "consumidor" || profile?.is_admin === true;
+      const podeAcessar = profile?.tipo_usuario === "consumidor";
       setIsConsumidor(podeAcessar);
 
       if (!podeAcessar) {

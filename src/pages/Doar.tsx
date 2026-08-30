@@ -167,14 +167,14 @@ const Doar = () => {
                 <CardContent>
                   <div className="text-center py-8">
                     <p className="text-muted-foreground mb-6">
-                      Seu cadastro é de consumidor. Para doar, você precisa criar uma conta como doador.
+                      Seu cadastro é de consumidor. Uma conta não solicita e doa ao mesmo tempo.
                     </p>
-                    <Button 
-                      variant="donate" 
+                    <Button
+                      variant="hero"
                       size="lg"
-                      onClick={() => navigate('/auth')}
+                      onClick={() => navigate("/solicitar")}
                     >
-                      Criar Conta de Doador
+                      Solicitar um livro
                     </Button>
                   </div>
                 </CardContent>

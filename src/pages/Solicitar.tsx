@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, AlertCircle, Clock, Search } from "lucide-react";
+import { BookOpen, AlertCircle, Search } from "lucide-react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { BookResultsSkeleton, FormFieldsSkeleton } from "@/components/common/skeletons";
@@ -20,11 +20,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 const Solicitar = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const { isComplete, loading: profileLoading } = useProfile(user?.id);
+  const { profile, isComplete, loading: profileLoading } = useProfile(user?.id);
   const { books, loading, error, searchBooks, clearResults } = useGoogleBooks();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBook, setSelectedBook] = useState<BookSearchResult | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const isConsumidor = profile?.tipo_usuario === "consumidor";
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -41,6 +42,10 @@ const Solicitar = () => {
   };
 
   const handleBookSelect = (book: BookSearchResult) => {
+    if (!isConsumidor) {
+      toast.error("Apenas consumidores podem solicitar livros.");
+      return;
+    }
     if (!isComplete) {
       toast.error("Complete seu perfil antes de solicitar um livro.");
       navigate("/perfil");
@@ -80,8 +85,32 @@ const Solicitar = () => {
         {/* Conteúdo */}
         <section className="py-20">
           <div className="container mx-auto px-4 max-w-4xl">
-            
-            {!isPageLoading && !isComplete && (
+            {isPageLoading ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-2xl flex items-center gap-2">
+                    <Search className="h-6 w-6" />
+                    Buscar Livro
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <FormFieldsSkeleton count={1} />
+                </CardContent>
+              </Card>
+            ) : !isConsumidor ? (
+              <EmptyState
+                icon={BookOpen}
+                title="Esta área é para quem precisa de um livro"
+                description="Seu cadastro é de doador. Uma conta não solicita e doa ao mesmo tempo."
+                action={
+                  <Button variant="donate" onClick={() => navigate("/doar")}>
+                    Ir para área do doador
+                  </Button>
+                }
+              />
+            ) : (
+              <>
+            {!isComplete && (
               <Alert className="mb-8 border-warning/30 bg-warning/5">
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>Perfil incompleto (RN04)</AlertTitle>
@@ -133,10 +162,6 @@ const Solicitar = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                {isPageLoading ? (
-                  <FormFieldsSkeleton count={1} />
-                ) : (
-                  <>
                 {/* Search Input — form real: Enter submete e leitores de tela
                     anunciam o campo como busca */}
                 <form role="search" onSubmit={handleSearch} className="flex gap-2">
@@ -204,10 +229,10 @@ const Solicitar = () => {
                     description="Busque por título, autor ou ISBN. Você verá os detalhes antes de solicitar."
                   />
                 )}
-                  </>
-                )}
               </CardContent>
             </Card>
+              </>
+            )}
           </div>
         </section>
       </div>
@@ -215,7 +240,7 @@ const Solicitar = () => {
       {/* Book Request Modal */}
       <BookRequestModal
         book={selectedBook}
-        isOpen={isModalOpen}
+        isOpen={isModalOpen && isConsumidor}
         profileComplete={isComplete}
         onClose={() => {
           setIsModalOpen(false);

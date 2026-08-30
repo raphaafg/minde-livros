@@ -7,6 +7,9 @@ import { Reveal } from "@/components/common/Reveal";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchEstatisticasPublicas } from "@/services/stats";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
+import { heroCtasForRole, impactCtaForRole } from "@/lib/nav";
 import heroImage from "@/assets/hero-doacao.webp";
 
 const steps = [
@@ -82,6 +85,11 @@ function Stats() {
 }
 
 const Index = () => {
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
+  const heroCtas = heroCtasForRole(profile?.tipo_usuario, Boolean(user));
+  const impactCta = impactCtaForRole(profile?.tipo_usuario, Boolean(user));
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -101,14 +109,15 @@ const Index = () => {
                   O MINDÊ LIVROS conecta quem precisa de um livro a quem quer doar. Gratuito,
                   transparente e acompanhado do pedido até a entrega.
                 </p>
-                <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                  <Button size="lg" asChild>
-                    <Link to="/solicitar">Solicitar um livro</Link>
-                  </Button>
-                  <Button size="lg" variant="outline" asChild>
-                    <Link to="/doar">Quero doar</Link>
-                  </Button>
-                </div>
+                {heroCtas.length > 0 && (
+                  <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                    {heroCtas.map((cta) => (
+                      <Button key={cta.href} size="lg" variant={cta.variant} asChild>
+                        <Link to={cta.href}>{cta.label}</Link>
+                      </Button>
+                    ))}
+                  </div>
+                )}
               </Reveal>
 
               <Reveal delay={80}>
@@ -170,7 +179,7 @@ const Index = () => {
 
             <Reveal className="mt-14">
               <Button size="lg" asChild>
-                <Link to="/doar">Faça parte dessa comunidade</Link>
+                <Link to={impactCta.href}>{impactCta.label}</Link>
               </Button>
             </Reveal>
           </div>

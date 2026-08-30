@@ -17,44 +17,8 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { toast } from "@/hooks/use-toast";
+import { navItemsForRole } from "@/lib/nav";
 import { cn } from "@/lib/utils";
-
-interface NavItem {
-  label: string;
-  href: string;
-}
-
-const BASE_START: NavItem[] = [
-  { label: "Home", href: "/" },
-  { label: "Como Funciona", href: "/como-funciona" },
-];
-
-const BASE_END: NavItem[] = [{ label: "Contato", href: "/contato" }];
-
-const SOLICITAR: NavItem = { label: "Solicitar Livro", href: "/solicitar" };
-const MINHAS: NavItem = { label: "Minhas Solicitações", href: "/minhas-solicitacoes" };
-const DOAR: NavItem = { label: "Doar Livro", href: "/doar" };
-
-/**
- * A navegação mostra apenas o que é acionável para o papel do usuário.
- *
- * Antes, os 8 itens apareciam para todo mundo — um doador via "Minhas
- * Solicitações" e um visitante via áreas que exigiam login.
- * "Meu Perfil", "Admin" e "Sair" saíram da barra para o menu de conta.
- */
-function navItemsForRole(tipoUsuario: string | null | undefined, isLoggedIn: boolean): NavItem[] {
-  if (!isLoggedIn) {
-    return [...BASE_START, SOLICITAR, DOAR, ...BASE_END];
-  }
-  if (tipoUsuario === "consumidor") {
-    return [...BASE_START, SOLICITAR, MINHAS, ...BASE_END];
-  }
-  if (tipoUsuario === "doador") {
-    return [...BASE_START, DOAR, ...BASE_END];
-  }
-  // Perfil ainda carregando: mostramos só o que independe do papel.
-  return [...BASE_START, ...BASE_END];
-}
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);

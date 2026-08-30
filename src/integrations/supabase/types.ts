@@ -253,6 +253,10 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: boolean
       }
+      is_consumidor: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
       is_doador: {
         Args: { p_user_id: string }
         Returns: boolean
