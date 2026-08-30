@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { FieldMessage } from "@/components/common/FieldMessage";
-import { Mail, MessageCircle, Instagram, MapPin } from "lucide-react";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Mail, MessageCircle, Instagram } from "lucide-react";
 
 const CONTACT_EMAIL = "contato@mindelivros.com.br";
 
@@ -31,6 +32,30 @@ function validateContato(form: HTMLFormElement): ContatoErrors {
   return errors;
 }
 
+const contactMethods = [
+  {
+    icon: MessageCircle,
+    title: "WhatsApp",
+    description: "Fale conosco pelo WhatsApp",
+    contact: "+55 (11) 99999-9999",
+    link: "https://wa.me/5511999999999",
+  },
+  {
+    icon: Instagram,
+    title: "Instagram",
+    description: "Siga-nos no Instagram",
+    contact: "@mindelivros",
+    link: "https://instagram.com/mindelivros",
+  },
+  {
+    icon: Mail,
+    title: "E-mail",
+    description: "Envie um e-mail",
+    contact: CONTACT_EMAIL,
+    link: `mailto:${CONTACT_EMAIL}`,
+  },
+];
+
 const Contato = () => {
   const [errors, setErrors] = useState<ContatoErrors>({});
 
@@ -53,168 +78,116 @@ const Contato = () => {
     window.location.href = href;
   };
 
-  const contactMethods = [
-    {
-      icon: MessageCircle,
-      title: "WhatsApp",
-      description: "Fale conosco pelo WhatsApp",
-      contact: "+55 (11) 99999-9999",
-      link: "https://wa.me/5511999999999",
-      tone: "text-secondary",
-    },
-    {
-      icon: Instagram,
-      title: "Instagram",
-      description: "Siga-nos no Instagram",
-      contact: "@mindelivros",
-      link: "https://instagram.com/mindelivros",
-      tone: "text-highlight",
-    },
-    {
-      icon: Mail,
-      title: "E-mail",
-      description: "Envie um e-mail",
-      contact: CONTACT_EMAIL,
-      link: `mailto:${CONTACT_EMAIL}`,
-      tone: "text-primary",
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      
-      <div className="pt-16">
-        {/* Hero */}
-        <section className="py-20 bg-hero-gradient text-white">
-          <div className="container mx-auto px-4 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">Contato</h1>
-            <p className="text-xl opacity-90 max-w-2xl mx-auto">
-              Entre em contato conosco. Estamos aqui para ajudar!
-            </p>
-          </div>
-        </section>
 
-        {/* Conteúdo */}
-        <section className="py-20">
-          <div className="container mx-auto px-4">
-            <div className="grid md:grid-cols-2 gap-12">
-              {/* Formulário */}
-              <div>
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-2xl">Envie uma mensagem</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-                      <div className="space-y-2">
-                        <Label htmlFor="name">Nome</Label>
-                        <Input
-                          id="name"
-                          name="name"
-                          autoComplete="name"
-                          aria-invalid={Boolean(errors.name)}
-                          aria-describedby="name-error"
-                        />
-                        <FieldMessage id="name-error">{errors.name}</FieldMessage>
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="email">E-mail</Label>
-                        <Input
-                          id="email"
-                          name="email"
-                          type="email"
-                          autoComplete="email"
-                          aria-invalid={Boolean(errors.email)}
-                          aria-describedby="email-error"
-                        />
-                        <FieldMessage id="email-error">{errors.email}</FieldMessage>
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="subject">Assunto</Label>
-                        <Input id="subject" name="subject" />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="message">Mensagem</Label>
-                        <Textarea
-                          id="message"
-                          name="message"
-                          rows={6}
-                          aria-invalid={Boolean(errors.message)}
-                          aria-describedby="message-error"
-                        />
-                        <FieldMessage id="message-error">{errors.message}</FieldMessage>
-                      </div>
-                      <Button type="submit" variant="hero" className="w-full">
-                        Enviar mensagem
-                      </Button>
-                      <p className="text-xs text-muted-foreground">
-                        O envio abre o seu aplicativo de e-mail. Ainda não há formulário no servidor.
-                      </p>
-                    </form>
-                  </CardContent>
-                </Card>
-              </div>
+      <main>
+        <PageHeader
+          title="Contato"
+          description="Fale com a gente. O formulário abre o seu aplicativo de e-mail — ainda não há envio no servidor."
+        />
 
-              {/* Informações de Contato */}
+        <section className="py-12 md:py-16">
+          <div className="container mx-auto">
+            <div className="grid gap-12 lg:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-xl font-semibold tracking-tight">Envie uma mensagem</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                    <div className="space-y-2">
+                      <Label htmlFor="name">Nome</Label>
+                      <Input
+                        id="name"
+                        name="name"
+                        autoComplete="name"
+                        aria-invalid={Boolean(errors.name)}
+                        aria-describedby="name-error"
+                      />
+                      <FieldMessage id="name-error">{errors.name}</FieldMessage>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="email">E-mail</Label>
+                      <Input
+                        id="email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby="email-error"
+                      />
+                      <FieldMessage id="email-error">{errors.email}</FieldMessage>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="subject">Assunto</Label>
+                      <Input id="subject" name="subject" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="message">Mensagem</Label>
+                      <Textarea
+                        id="message"
+                        name="message"
+                        rows={6}
+                        aria-invalid={Boolean(errors.message)}
+                        aria-describedby="message-error"
+                      />
+                      <FieldMessage id="message-error">{errors.message}</FieldMessage>
+                    </div>
+                    <Button type="submit" className="w-full">
+                      Enviar mensagem
+                    </Button>
+                    <p className="text-xs text-muted-foreground">
+                      O envio abre o seu aplicativo de e-mail. Ainda não há formulário no servidor.
+                    </p>
+                  </form>
+                </CardContent>
+              </Card>
+
               <div className="space-y-8">
                 <div>
-                  <h2 className="text-2xl font-bold mb-6 text-foreground">
+                  <h2 className="text-xl font-semibold tracking-tight text-foreground">
                     Outras formas de contato
                   </h2>
-                  <div className="space-y-4">
-                    {contactMethods.map((method, index) => {
+                  <ul className="mt-6 space-y-6">
+                    {contactMethods.map((method) => {
                       const IconComponent = method.icon;
                       return (
-                        <Card key={index} className="p-4">
-                          <div className="flex items-center gap-4">
-                            <div className={`p-3 rounded-full bg-muted ${method.tone}`}>
-                              <IconComponent className="h-5 w-5" />
-                            </div>
-                            <div className="flex-1">
-                              <h3 className="font-semibold text-foreground">
-                                {method.title}
-                              </h3>
-                              <p className="text-sm text-muted-foreground">
-                                {method.description}
-                              </p>
-                              <a 
-                                href={method.link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-sm font-medium text-primary hover:underline"
-                              >
-                                {method.contact}
-                              </a>
-                            </div>
+                        <li key={method.title} className="flex gap-4 border-t pt-5">
+                          <span className="mt-0.5 text-muted-foreground">
+                            <IconComponent className="size-5" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <h3 className="font-medium text-foreground">{method.title}</h3>
+                            <p className="text-sm text-muted-foreground">{method.description}</p>
+                            <a
+                              href={method.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-1 inline-block text-sm font-medium text-primary hover:underline"
+                            >
+                              {method.contact}
+                            </a>
                           </div>
-                        </Card>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
                 </div>
 
-                <Card className="p-6">
-                  <div className="flex items-start gap-4">
-                    <MapPin className="h-5 w-5 text-primary mt-1" />
-                    <div>
-                      <h3 className="font-semibold text-foreground mb-2">
-                        Nosso Propósito
-                      </h3>
-                      <p className="text-muted-foreground text-sm leading-relaxed">
-                        O MINDÊ LIVROS é um movimento que acredita no poder 
-                        transformador da educação. Através da nossa plataforma, 
-                        conectamos pessoas solidárias que desejam compartilhar 
-                        conhecimento com aqueles que precisam de acesso aos livros.
-                      </p>
-                    </div>
-                  </div>
-                </Card>
+                <div className="border-t pt-6">
+                  <h2 className="font-semibold text-foreground">Nosso propósito</h2>
+                  <p className="measure mt-2 text-sm leading-relaxed text-muted-foreground">
+                    O MINDÊ LIVROS conecta quem precisa de um livro a quem quer doar. Educação
+                    acessível, com o pedido acompanhado até a entrega.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </section>
-      </div>
+      </main>
 
       <Footer />
     </div>

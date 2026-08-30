@@ -24,8 +24,9 @@ import { ESTADOS_BR, isEnderecoValidado, normalizeCep, parseEndereco } from "@/t
 import { lookupCep } from "@/services/viacep";
 import { getErrorMessage } from "@/lib/errors";
 import { toast } from "@/hooks/use-toast";
-import { User, MapPin, AlertCircle, CheckCircle2 } from "lucide-react";
+import { MapPin, AlertCircle, CheckCircle2 } from "lucide-react";
 import { FieldMessage } from "@/components/common/FieldMessage";
+import { PageHeader } from "@/components/common/PageHeader";
 import { FormFieldsSkeleton } from "@/components/common/skeletons";
 
 const Perfil = () => {
@@ -146,18 +147,19 @@ const Perfil = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <div className="pt-16 pb-12">
-        <div className="container mx-auto px-4 max-w-2xl py-12">
-          <div className="text-center mb-8">
-            <User className="h-12 w-12 mx-auto mb-4 text-primary" />
-            <h1 className="text-3xl font-bold">Meu Perfil</h1>
-            <p className="text-muted-foreground mt-2">
-              {profile?.tipo_usuario === "doador"
-                ? "Dados necessários para aceitar e enviar doações"
-                : "Dados necessários para solicitar e receber livros"}
-            </p>
-          </div>
+      <main>
+        <PageHeader
+          containerClassName="max-w-2xl"
+          title="Meu perfil"
+          description={
+            profile?.tipo_usuario === "doador"
+              ? "Dados necessários para aceitar e enviar doações."
+              : "Dados necessários para solicitar e receber livros."
+          }
+        />
 
+        <section className="py-12 md:py-16">
+          <div className="container mx-auto max-w-2xl">
           {isLoading && (
             <Card>
               <CardHeader>
@@ -354,7 +356,8 @@ const Perfil = () => {
           </Card>
           )}
         </div>
-      </div>
+        </section>
+      </main>
       <Footer />
     </div>
   );

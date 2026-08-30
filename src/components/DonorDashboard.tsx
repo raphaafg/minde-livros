@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BookHeart, Package, CheckCircle, Clock } from "lucide-react";
 import { StatCard } from "@/components/common/StatCard";
+import { statsGridClassName } from "@/lib/card-styles";
 
 interface DashboardStats {
   totalDoacoes: number;
@@ -77,7 +78,7 @@ export function DonorDashboard({ userId }: { userId: string }) {
   // do mesmo tamanho, então os rótulos aparecem de imediato e a grade nunca
   // muda de altura.
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div className={statsGridClassName}>
       {statCards.map((stat) => (
         <StatCard
           key={stat.label}

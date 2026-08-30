@@ -1,7 +1,8 @@
 import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Home } from "lucide-react";
 
 const NotFound = () => {
   const location = useLocation();
@@ -11,31 +12,31 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center space-y-6 max-w-md mx-auto px-4">
-        <div className="space-y-4">
-          <BookOpen className="h-16 w-16 text-muted-foreground mx-auto" />
-          <h1 className="text-6xl font-bold text-foreground">404</h1>
-          <h2 className="text-2xl font-semibold text-foreground">Página não encontrada</h2>
-          <p className="text-muted-foreground">
-            Oops! A página que você está procurando não existe ou foi movida.
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main className="flex min-h-[70vh] items-center">
+        <div className="container mx-auto py-24">
+          <p className="tabular-figures text-5xl font-semibold tracking-tight text-foreground sm:text-7xl">
+            404
           </p>
+          <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            Página não encontrada
+          </h1>
+          <p className="measure mt-3 text-muted-foreground">
+            Esse endereço não existe ou foi movido. Volte à Home ou fale com a gente se achar que
+            isso é um erro.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Button asChild>
+              <Link to="/">Voltar para a Home</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/contato">Reportar problema</Link>
+            </Button>
+          </div>
         </div>
-        
-        <div className="space-y-3">
-          <Button asChild variant="hero" className="w-full">
-            <Link to="/">
-              <Home className="mr-2 h-4 w-4" />
-              Voltar para Home
-            </Link>
-          </Button>
-          <Button asChild variant="outline" className="w-full">
-            <Link to="/contato">
-              Reportar problema
-            </Link>
-          </Button>
-        </div>
-      </div>
+      </main>
+      <Footer />
     </div>
   );
 };

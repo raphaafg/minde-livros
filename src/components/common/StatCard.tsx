@@ -32,13 +32,15 @@ export interface StatCardProps {
 export function StatCard({ label, value, icon: Icon, tone = "neutral", isLoading, className }: StatCardProps) {
   return (
     <Card className={className}>
-      <CardContent className="flex items-start justify-between gap-3 p-5">
+      <CardContent className="flex items-start justify-between gap-3 p-4 sm:p-5">
         <div className="min-w-0">
           <p className="truncate text-sm text-muted-foreground">{label}</p>
           {isLoading ? (
-            <Skeleton className="mt-2 h-8 w-14" />
+            <Skeleton className="mt-2 h-7 w-14 sm:h-8" />
           ) : (
-            <p className="tabular-figures mt-1 text-3xl font-semibold leading-tight tracking-tight">{value}</p>
+            <p className="tabular-figures mt-1 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
+              {value}
+            </p>
           )}
         </div>
         {Icon && <Icon className={cn("size-5 shrink-0", toneClassName[tone])} aria-hidden="true" />}

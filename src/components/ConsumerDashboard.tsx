@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BookOpen, Clock, Package, CheckCircle } from "lucide-react";
 import { StatCard } from "@/components/common/StatCard";
+import { statsGridClassName } from "@/lib/card-styles";
 
 interface ConsumerStats {
   total: number;
@@ -59,7 +60,7 @@ export function ConsumerDashboard({ userId }: { userId: string }) {
   ] as const;
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div className={statsGridClassName}>
       {cards.map((stat) => (
         <StatCard
           key={stat.label}

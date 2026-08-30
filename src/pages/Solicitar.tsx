@@ -3,10 +3,11 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { BookOpen, AlertCircle, Search } from "lucide-react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
+import { PageHeader } from "@/components/common/PageHeader";
 import { BookResultsSkeleton, FormFieldsSkeleton } from "@/components/common/skeletons";
 import { StaggerItem } from "@/components/common/Stagger";
 import { useGoogleBooks, type BookSearchResult } from "@/hooks/useGoogleBooks";
@@ -70,34 +71,18 @@ const Solicitar = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      
-      <div className="pt-16">
-        {/* Hero */}
-        <section className="py-20 bg-hero-gradient text-white">
-          <div className="container mx-auto px-4 text-center">
-            <BookOpen className="h-16 w-16 mx-auto mb-6 opacity-90" />
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">Solicitar Livro</h1>
-            <p className="text-xl opacity-90 max-w-2xl mx-auto">
-              Encontre o livro que você precisa e faça sua solicitação para a comunidade
-            </p>
-          </div>
-        </section>
 
-        {/* Conteúdo */}
-        <section className="py-20">
-          <div className="container mx-auto px-4 max-w-4xl">
+      <main>
+        <PageHeader
+          containerClassName="max-w-4xl"
+          title="Solicitar um livro"
+          description="Busque o título que você precisa. Um doador da comunidade compra e envia."
+        />
+
+        <section className="py-12 md:py-16">
+          <div className="container mx-auto max-w-4xl">
             {isPageLoading ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-2xl flex items-center gap-2">
-                    <Search className="h-6 w-6" />
-                    Buscar Livro
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <FormFieldsSkeleton count={1} />
-                </CardContent>
-              </Card>
+              <FormFieldsSkeleton count={1} />
             ) : !isConsumidor ? (
               <EmptyState
                 icon={BookOpen}
@@ -126,43 +111,12 @@ const Solicitar = () => {
               </Alert>
             )}
 
-            {/* Informações importantes */}
-            <Card className="mb-8 border-highlight/25 bg-highlight/5">
-              <CardContent className="p-6">
-                <div className="flex items-start gap-4">
-                  <AlertCircle className="h-6 w-6 text-highlight mt-0.5" />
-                  <div>
-                    <h3 className="font-semibold text-foreground mb-2">
-                      Importante saber antes de solicitar
-                    </h3>
-                    <ul className="space-y-2 text-sm text-muted-foreground">
-                      <li className="flex items-center gap-2">
-                        <span className="w-2 h-2 bg-highlight rounded-full" />
-                        Você pode solicitar apenas 1 livro por mês
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <span className="w-2 h-2 bg-highlight rounded-full" />
-                        O livro será comprado e enviado por um doador da comunidade
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <span className="w-2 h-2 bg-highlight rounded-full" />
-                        Você receberá o código de rastreio para acompanhar
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <p className="mb-6 text-sm leading-relaxed text-muted-foreground">
+              Um livro por mês. O doador envia com rastreio para você acompanhar.
+            </p>
 
-            {/* Área de busca */}
             <Card>
-              <CardHeader>
-                <CardTitle className="text-2xl flex items-center gap-2">
-                  <Search className="h-6 w-6" />
-                  Buscar Livro
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
+              <CardContent className="space-y-6 p-5 sm:p-6">
                 {/* Search Input — form real: Enter submete e leitores de tela
                     anunciam o campo como busca */}
                 <form role="search" onSubmit={handleSearch} className="flex gap-2">
@@ -237,7 +191,7 @@ const Solicitar = () => {
             )}
           </div>
         </section>
-      </div>
+      </main>
 
       {/* Book Request Modal */}
       <BookRequestModal

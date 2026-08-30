@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ConsumerRequestCard } from "@/components/ConsumerRequestCard";
 import { ConsumerDashboard } from "@/components/ConsumerDashboard";
@@ -11,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getErrorMessage } from "@/lib/errors";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
+import { PageHeader } from "@/components/common/PageHeader";
 import { StaggerItem } from "@/components/common/Stagger";
 import { RequestGridSkeleton, StatsRowSkeleton } from "@/components/common/skeletons";
 import { BookOpen } from "lucide-react";
@@ -85,19 +85,15 @@ const MinhasSolicitacoes = () => {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <div className="pt-16">
-        <section className="py-20 bg-hero-gradient text-white">
-          <div className="container mx-auto px-4 text-center">
-            <BookOpen className="h-16 w-16 mx-auto mb-6 opacity-90" />
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">Minhas Solicitações</h1>
-            <p className="text-xl opacity-90 max-w-2xl mx-auto">
-              Acompanhe o status dos livros que você solicitou
-            </p>
-          </div>
-        </section>
+      <main>
+        <PageHeader
+          containerClassName="max-w-5xl"
+          title="Minhas solicitações"
+          description="Acompanhe o pedido do aceite até a entrega."
+        />
 
-        <section className="py-20">
-          <div className="container mx-auto px-4 max-w-5xl">
+        <section className="py-12 md:py-16">
+          <div className="container mx-auto max-w-5xl">
             {isLoading ? (
               <>
                 <StatsRowSkeleton className="mb-8" />
@@ -110,19 +106,15 @@ const MinhasSolicitacoes = () => {
                 onRetry={() => fetchSolicitacoes()}
               />
             ) : !isConsumidor ? (
-              <Card className="max-w-2xl mx-auto">
-                <CardHeader>
-                  <CardTitle className="text-center">Área do consumidor</CardTitle>
-                </CardHeader>
-                <CardContent className="text-center py-8">
-                  <p className="text-muted-foreground mb-6">
-                    Esta página é para consumidores acompanharem suas solicitações.
-                  </p>
+              <EmptyState
+                title="Esta área é para quem solicitou um livro"
+                description="Seu cadastro é de doador. Acompanhe as doações na área correspondente."
+                action={
                   <Button variant="hero" onClick={() => navigate("/doar")}>
                     Ir para área do doador
                   </Button>
-                </CardContent>
-              </Card>
+                }
+              />
             ) : solicitacoes.length === 0 ? (
               <EmptyState
                 icon={BookOpen}
@@ -151,7 +143,7 @@ const MinhasSolicitacoes = () => {
             )}
           </div>
         </section>
-      </div>
+      </main>
 
       <Footer />
     </div>

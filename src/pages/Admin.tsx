@@ -26,11 +26,13 @@ import { calcularTimeline } from "@/lib/solicitacao-timeline";
 import { getErrorMessage } from "@/lib/errors";
 import { useToast } from "@/hooks/use-toast";
 import type { Tables } from "@/integrations/supabase/types";
-import { Shield, Download, Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 import { StatCard } from "@/components/common/StatCard";
 import { StaggerItem } from "@/components/common/Stagger";
 import { ListRowsSkeleton, StatsRowSkeleton } from "@/components/common/skeletons";
+import { statsGridClassName } from "@/lib/card-styles";
 
 type Solicitacao = Tables<"solicitacoes">;
 
@@ -158,17 +160,19 @@ const Admin = () => {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <div className="pt-16 pb-12">
-          <div className="container mx-auto px-4 max-w-6xl py-12">
-            <div className="text-center mb-8">
-              <Shield className="h-12 w-12 mx-auto mb-4 text-primary" />
-              <h1 className="text-3xl font-bold">Administração</h1>
-              <p className="text-muted-foreground mt-2">Visão global do MINDÊ LIVROS</p>
+        <main>
+          <PageHeader
+            containerClassName="max-w-6xl"
+            title="Administração"
+            description="Visão global do MINDÊ LIVROS."
+          />
+          <section className="py-12 md:py-16">
+            <div className="container mx-auto max-w-6xl">
+              <StatsRowSkeleton className="mb-8" />
+              <ListRowsSkeleton count={4} />
             </div>
-            <StatsRowSkeleton className="mb-8" />
-            <ListRowsSkeleton count={4} />
-          </div>
-        </div>
+          </section>
+        </main>
         <Footer />
       </div>
     );
@@ -186,15 +190,15 @@ const Admin = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <div className="pt-16 pb-12">
-        <div className="container mx-auto px-4 max-w-6xl py-12">
-          <div className="text-center mb-8">
-            <Shield className="h-12 w-12 mx-auto mb-4 text-primary" />
-            <h1 className="text-3xl font-bold">Administração</h1>
-            <p className="text-muted-foreground mt-2">Visão global do MINDÊ LIVROS</p>
-          </div>
-
-          <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <main>
+        <PageHeader
+          containerClassName="max-w-6xl"
+          title="Administração"
+          description="Visão global do MINDÊ LIVROS."
+        />
+        <section className="py-12 md:py-16">
+          <div className="container mx-auto max-w-6xl">
+          <div className={statsGridClassName}>
             {statCards.map((s) => (
               <StatCard key={s.label} label={s.label} value={s.value} />
             ))}
@@ -301,8 +305,9 @@ const Admin = () => {
               <AdminAuditPanel />
             </TabsContent>
           </Tabs>
-        </div>
-      </div>
+          </div>
+        </section>
+      </main>
       <Footer />
     </div>
   );

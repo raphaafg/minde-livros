@@ -34,7 +34,7 @@ export function StatsRowSkeleton({ count = 4, className }: { count?: number; cla
   return (
     <LoadingRegion
       label="Carregando resumo"
-      className={cn("grid grid-cols-2 gap-4 md:grid-cols-4", className)}
+      className={cn("grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4", className)}
     >
       {Array.from({ length: count }).map((_, index) => (
         <Card key={index}>

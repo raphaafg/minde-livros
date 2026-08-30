@@ -447,11 +447,15 @@ Optimistic UI de bloquear conta **não** entrou: é mutação administrativa com
 
 ---
 
-### Bloco 5.7 — Páginas restantes
+### Bloco 5.7 — Páginas restantes ✅ concluído (29/08/2026)
 
-`Solicitar` · `Doar` · `MinhasSolicitacoes` · `Perfil` · `ComoFunciona` · `Contato` · `Admin` · `NotFound`
+**Heros unificados.** As 6 páginas internas ainda usavam `bg-hero-gradient` (faixa azul, texto branco, ícone 64px). Agora usam `PageHeader`: mesmo ritmo da Home — título `semibold`/`tracking-tight`, subtítulo muted, `pt-28` sob o header fixo. O token `--hero-gradient` saiu do CSS.
 
-Inclui: headings responsivos (10 ocorrências), grids mobile, hierarquia por página.
+**Hierarquia por página.** `Solicitar` perdeu o card amarelo de “importante saber” (o limite mensal cabe numa linha). `ComoFunciona` e o marketing de `Doar` passaram ao padrão da Home: numeração, regra superior, sem card nem `hover:shadow-lg`. Doador autenticado não vê o marketing — a lista é o conteúdo. Contato: ícones no tom muted, sem cor por canal.
+
+**Headings e grids.** Headings internos `text-3xl sm:text-4xl`. 404: `text-5xl sm:text-7xl`, com Header/Footer. Métricas `grid-cols-2 lg:grid-cols-4`; `StatCard` com padding e número menores no telefone.
+
+**Validação:** `eslint` 0 erros (1 warning pré-existente em MinhasSolicitacoes) · `build` ✓ (bundle 746 kB / gzip 220 kB)
 
 ---
 
@@ -515,7 +519,7 @@ Ao final de **cada** bloco:
 - [ ] Toast unificado
 - [ ] Motion system aplicado, respeitando `prefers-reduced-motion`
 - [ ] A1–A9 corrigidos
-- [ ] Headings e grids responsivos
+- [x] Headings e grids responsivos
 - [ ] Rotas com lazy loading; hero otimizado
 - [ ] Home com stats reais
 - [ ] `npm run lint` + `build` verdes
