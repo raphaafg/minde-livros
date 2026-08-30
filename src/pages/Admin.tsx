@@ -165,7 +165,7 @@ const Admin = () => {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <main>
+        <main id="conteudo">
           <PageHeader
             containerClassName="max-w-6xl"
             title="Administração"
@@ -195,7 +195,7 @@ const Admin = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main>
+      <main id="conteudo">
         <PageHeader
           containerClassName="max-w-6xl"
           title="Administração"

@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/hooks/useAuth";
+import { SkipToContent } from "@/components/common/SkipToContent";
+import { ScrollToTop } from "@/components/common/ScrollToTop";
 import { RouteFallback, AuthFallback } from "@/components/common/RouteFallback";
 import Index from "./pages/Index";
 
@@ -29,6 +31,8 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <BrowserRouter>
+            <SkipToContent />
+            <ScrollToTop />
             <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/" element={<Index />} />

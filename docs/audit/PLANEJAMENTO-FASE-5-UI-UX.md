@@ -475,13 +475,21 @@ Optimistic UI de bloquear conta **não** entrou: é mutação administrativa com
 
 ---
 
-### Bloco 5.9 — Polish 1%
+### Bloco 5.9 — Polish 1% ✅ concluído (29/08/2026)
 
-Segunda passagem só de detalhe: alinhamentos, spacing, hover, focus, durações,
-skeletons, consistência entre telas, `prefers-reduced-motion`, navegação por teclado,
-contraste, console limpo, layout shift.
+Segunda passagem, sem redesenho.
 
-Documentação: Parte G.
+**Teclado.** `SkipToContent` é o primeiro foco (“Ir para o conteúdo” → `main#conteudo`). `ScrollToTop` no caminho da rota, com `behavior: auto` — não compete com reduced motion. `main` tem `scroll-margin-top` para não ficar sob o header fixo.
+
+**Auth.** Wordmark igual ao header (emoji + semibold). ThemeToggle no canto: aquela tela não tem barra. Link “voltar” no tom muted, não primary saturado.
+
+**Foco e console.** X de dialog/sheet: `focus-visible` e rótulo “Fechar”. 404 e o modal de solicitação não escrevem mais no console.
+
+Optimistic UI de bloquear conta **continua de fora** — a decisão do 5.5 vale.
+
+**Documentação:** [`FASE-5-CORRECOES.md`](FASE-5-CORRECOES.md), [`../testing/NARRATIVA-VALIDACAO-FASE-5-PARTE-G.md`](../testing/NARRATIVA-VALIDACAO-FASE-5-PARTE-G.md).
+
+**Validação:** `eslint` 0 erros (11 warnings pré-existentes) · `build` ✓ (chunk Home 348 kB / gzip 103)
 
 ---
 
@@ -518,19 +526,19 @@ Ao final de **cada** bloco:
 
 ## Critério "Fase 5 concluída"
 
-- [ ] Tokens completos (typography, color, spacing, radius, motion, blur, z-index)
-- [ ] Dark mode com identidade da marca, padrão = sistema
-- [ ] Hierarquia de botões consistente, loading sem layout shift
-- [ ] Skeletons no lugar dos loaders full-screen
-- [ ] `EmptyState` / `ErrorState` reutilizáveis, com retry
-- [ ] Toast unificado
-- [ ] Motion system aplicado, respeitando `prefers-reduced-motion`
-- [ ] A1–A9 corrigidos
+- [x] Tokens completos (typography, color, spacing, radius, motion, blur, z-index)
+- [x] Dark mode com identidade da marca, padrão = sistema
+- [x] Hierarquia de botões consistente, loading sem layout shift
+- [x] Skeletons no lugar dos loaders full-screen
+- [x] `EmptyState` / `ErrorState` reutilizáveis, com retry
+- [x] Toast unificado
+- [x] Motion system aplicado, respeitando `prefers-reduced-motion`
+- [x] A1–A9 corrigidos
 - [x] Headings e grids responsivos
 - [x] Rotas com lazy loading; hero otimizado
-- [ ] Home com stats reais
-- [ ] `npm run lint` + `build` verdes
-- [ ] Parte G documentada
+- [x] Home com stats reais
+- [x] `npm run lint` + `build` verdes
+- [x] Parte G documentada
 
 ---
 

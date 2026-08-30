@@ -85,7 +85,7 @@ const MinhasSolicitacoes = () => {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <main>
+      <main id="conteudo">
         <PageHeader
           containerClassName="max-w-5xl"
           title="Minhas solicitações"

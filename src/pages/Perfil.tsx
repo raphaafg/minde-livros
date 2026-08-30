@@ -147,7 +147,7 @@ const Perfil = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main>
+      <main id="conteudo">
         <PageHeader
           containerClassName="max-w-2xl"
           title="Meu perfil"

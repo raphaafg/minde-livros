@@ -243,6 +243,11 @@
     outline-offset: 2px;
   }
 
+  /* Destino do skip de teclado, abaixo do header fixo (h-16). */
+  main {
+    scroll-margin-top: 5rem;
+  }
+
   /* Texto longo não deve ocupar largura excessiva. */
   .measure {
     max-width: 68ch;

@@ -1,20 +1,13 @@
-import { useLocation, Link } from "react-router-dom";
-import { useEffect } from "react";
+import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 
 const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
-
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="flex min-h-[70vh] items-center">
+      <main id="conteudo" className="flex min-h-[70vh] items-center">
         <div className="container mx-auto py-24">
           <p className="tabular-figures text-5xl font-semibold tracking-tight text-foreground sm:text-7xl">
             404

@@ -72,7 +72,7 @@ const Solicitar = () => {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <main>
+      <main id="conteudo">
         <PageHeader
           containerClassName="max-w-4xl"
           title="Solicitar um livro"

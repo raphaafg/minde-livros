@@ -79,7 +79,7 @@ const Doar = () => {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <main>
+      <main id="conteudo">
         <PageHeader
           title="Doar um livro"
           description="Escolha um pedido, compre o livro e envie. A plataforma acompanha até a entrega."

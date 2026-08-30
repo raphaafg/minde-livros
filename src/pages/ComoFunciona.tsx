@@ -44,7 +44,7 @@ const ComoFunciona = () => {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <main>
+      <main id="conteudo">
         <PageHeader
           title="Como funciona"
           description="Do pedido à confirmação, em três passos. Sem taxa e com rastreio."

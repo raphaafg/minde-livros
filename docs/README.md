@@ -46,7 +46,12 @@
 - **[Parte F — roteiro passo a passo](testing/NARRATIVA-VALIDACAO-FASE-4-PARTE-F.md)** — rastreio, ViaCEP, admin auditoria.
 - **[Resultados Parte F](testing/resultados-parte-f-2026-08-29.md)** — **Fase 4 validada (29/08/2026).**
 - **[Fase 4 — correções](audit/FASE-4-CORRECOES.md)** — meio envio, ViaCEP, audit_log, bloqueio.
-- **[Planejamento Fase 5](audit/PLANEJAMENTO-FASE-5-UI-UX.md)** — UI/UX site (próxima fase).
+
+### Fase 5 (UI/UX)
+
+- **[Planejamento Fase 5](audit/PLANEJAMENTO-FASE-5-UI-UX.md)** — UI/UX (blocos 5.0–5.9).
+- **[Fase 5 — correções](audit/FASE-5-CORRECOES.md)** — resumo dos blocos + migrations.
+- **[Parte G — roteiro visual](testing/NARRATIVA-VALIDACAO-FASE-5-PARTE-G.md)** — validação de UI/teclado.
 
 ## Rastreabilidade
 

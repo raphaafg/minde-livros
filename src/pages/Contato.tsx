@@ -82,7 +82,7 @@ const Contato = () => {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <main>
+      <main id="conteudo">
         <PageHeader
           title="Contato"
           description="Fale com a gente. O formulário abre o seu aplicativo de e-mail — ainda não há envio no servidor."

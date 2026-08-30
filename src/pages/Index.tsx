@@ -94,7 +94,7 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <main>
+      <main id="conteudo">
         <section className="pt-28 md:pt-36">
           <div className="container mx-auto pb-16 md:pb-24">
             <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">

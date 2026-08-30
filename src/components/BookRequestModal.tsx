@@ -61,13 +61,12 @@ export function BookRequestModal({
       onSuccess();
       onClose();
     } catch (error) {
-      console.error('Erro ao criar solicitação:', error);
-      const mensagem = getErrorMessage(error, '');
-      if (mensagem.includes('solicitar um livro por mês')) {
+      const mensagem = getErrorMessage(error, "");
+      if (mensagem.includes("solicitar um livro por mês")) {
         toast.error("Você já solicitou um livro este mês. Aguarde até o próximo mês para fazer uma nova solicitação.");
-      } else if (mensagem.includes('Apenas consumidores podem solicitar')) {
+      } else if (mensagem.includes("Apenas consumidores podem solicitar")) {
         toast.error("Apenas consumidores podem solicitar livros.");
-      } else if (mensagem.includes('Complete seu perfil')) {
+      } else if (mensagem.includes("Complete seu perfil")) {
         toast.error("Complete seu perfil (nome, telefone e endereço) antes de solicitar um livro.");
       } else {
         toast.error("Erro ao enviar solicitação. Tente novamente.");
