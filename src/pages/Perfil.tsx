@@ -25,6 +25,7 @@ import { lookupCep } from "@/services/viacep";
 import { getErrorMessage } from "@/lib/errors";
 import { toast } from "@/hooks/use-toast";
 import { User, MapPin, AlertCircle, CheckCircle2 } from "lucide-react";
+import { FieldMessage } from "@/components/common/FieldMessage";
 import { FormFieldsSkeleton } from "@/components/common/skeletons";
 
 const Perfil = () => {
@@ -202,15 +203,16 @@ const Perfil = () => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" noValidate>
                 <div className="space-y-2">
                   <Label htmlFor="nome_completo">Nome completo</Label>
-                  <Input id="nome_completo" {...form.register("nome_completo")} />
-                  {form.formState.errors.nome_completo && (
-                    <p className="text-sm text-destructive">
-                      {form.formState.errors.nome_completo.message}
-                    </p>
-                  )}
+                  <Input
+                    id="nome_completo"
+                    aria-invalid={Boolean(form.formState.errors.nome_completo)}
+                    aria-describedby="nome-error"
+                    {...form.register("nome_completo")}
+                  />
+                  <FieldMessage id="nome-error">{form.formState.errors.nome_completo?.message}</FieldMessage>
                 </div>
 
                 <div className="space-y-2">
@@ -218,13 +220,11 @@ const Perfil = () => {
                   <Input
                     id="telefone"
                     placeholder="(11) 99999-9999"
+                    aria-invalid={Boolean(form.formState.errors.telefone)}
+                    aria-describedby="telefone-error"
                     {...form.register("telefone")}
                   />
-                  {form.formState.errors.telefone && (
-                    <p className="text-sm text-destructive">
-                      {form.formState.errors.telefone.message}
-                    </p>
-                  )}
+                  <FieldMessage id="telefone-error">{form.formState.errors.telefone?.message}</FieldMessage>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -234,6 +234,8 @@ const Perfil = () => {
                       <Input
                         id="cep"
                         placeholder="00000-000"
+                        aria-invalid={Boolean(form.formState.errors.endereco?.cep)}
+                        aria-describedby="cep-error"
                         {...form.register("endereco.cep", {
                           onChange: () => setCepValidado(false),
                         })}
@@ -247,37 +249,39 @@ const Perfil = () => {
                         Buscar CEP
                       </Button>
                     </div>
-                    {cepValidado && (
-                      <p className="text-xs text-success flex items-center gap-1">
-                        <CheckCircle2 className="h-3 w-3" />
-                        CEP validado via ViaCEP
-                      </p>
-                    )}
-                    {form.formState.errors.endereco?.cep && (
-                      <p className="text-sm text-destructive">
-                        {form.formState.errors.endereco.cep.message}
-                      </p>
+                    {cepValidado ? (
+                      <FieldMessage tone="success">
+                        <span className="inline-flex items-center gap-1">
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                          CEP validado via ViaCEP
+                        </span>
+                      </FieldMessage>
+                    ) : (
+                      <FieldMessage id="cep-error">{form.formState.errors.endereco?.cep?.message}</FieldMessage>
                     )}
                   </div>
 
                   <div className="md:col-span-2 space-y-2">
                     <Label htmlFor="logradouro">Logradouro</Label>
-                    <Input id="logradouro" readOnly={cepValidado} {...form.register("endereco.logradouro")} />
-                    {form.formState.errors.endereco?.logradouro && (
-                      <p className="text-sm text-destructive">
-                        {form.formState.errors.endereco.logradouro.message}
-                      </p>
-                    )}
+                    <Input
+                      id="logradouro"
+                      readOnly={cepValidado}
+                      aria-invalid={Boolean(form.formState.errors.endereco?.logradouro)}
+                      aria-describedby="logradouro-error"
+                      {...form.register("endereco.logradouro")}
+                    />
+                    <FieldMessage id="logradouro-error">{form.formState.errors.endereco?.logradouro?.message}</FieldMessage>
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="numero">Número</Label>
-                    <Input id="numero" {...form.register("endereco.numero")} />
-                    {form.formState.errors.endereco?.numero && (
-                      <p className="text-sm text-destructive">
-                        {form.formState.errors.endereco.numero.message}
-                      </p>
-                    )}
+                    <Input
+                      id="numero"
+                      aria-invalid={Boolean(form.formState.errors.endereco?.numero)}
+                      aria-describedby="numero-error"
+                      {...form.register("endereco.numero")}
+                    />
+                    <FieldMessage id="numero-error">{form.formState.errors.endereco?.numero?.message}</FieldMessage>
                   </div>
 
                   <div className="space-y-2">
@@ -287,26 +291,30 @@ const Perfil = () => {
 
                   <div className="space-y-2">
                     <Label htmlFor="bairro">Bairro</Label>
-                    <Input id="bairro" readOnly={cepValidado} {...form.register("endereco.bairro")} />
-                    {form.formState.errors.endereco?.bairro && (
-                      <p className="text-sm text-destructive">
-                        {form.formState.errors.endereco.bairro.message}
-                      </p>
-                    )}
+                    <Input
+                      id="bairro"
+                      readOnly={cepValidado}
+                      aria-invalid={Boolean(form.formState.errors.endereco?.bairro)}
+                      aria-describedby="bairro-error"
+                      {...form.register("endereco.bairro")}
+                    />
+                    <FieldMessage id="bairro-error">{form.formState.errors.endereco?.bairro?.message}</FieldMessage>
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="cidade">Cidade</Label>
-                    <Input id="cidade" readOnly={cepValidado} {...form.register("endereco.cidade")} />
-                    {form.formState.errors.endereco?.cidade && (
-                      <p className="text-sm text-destructive">
-                        {form.formState.errors.endereco.cidade.message}
-                      </p>
-                    )}
+                    <Input
+                      id="cidade"
+                      readOnly={cepValidado}
+                      aria-invalid={Boolean(form.formState.errors.endereco?.cidade)}
+                      aria-describedby="cidade-error"
+                      {...form.register("endereco.cidade")}
+                    />
+                    <FieldMessage id="cidade-error">{form.formState.errors.endereco?.cidade?.message}</FieldMessage>
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Estado</Label>
+                    <Label htmlFor="estado">Estado</Label>
                     <Select
                       value={form.watch("endereco.estado")}
                       disabled={cepValidado}
@@ -314,7 +322,11 @@ const Perfil = () => {
                         form.setValue("endereco.estado", v as PerfilFormValues["endereco"]["estado"])
                       }
                     >
-                      <SelectTrigger>
+                      <SelectTrigger
+                        id="estado"
+                        aria-invalid={Boolean(form.formState.errors.endereco?.estado)}
+                        aria-describedby="estado-error"
+                      >
                         <SelectValue placeholder="UF" />
                       </SelectTrigger>
                       <SelectContent>
@@ -325,11 +337,7 @@ const Perfil = () => {
                         ))}
                       </SelectContent>
                     </Select>
-                    {form.formState.errors.endereco?.estado && (
-                      <p className="text-sm text-destructive">
-                        {form.formState.errors.endereco.estado.message}
-                      </p>
-                    )}
+                    <FieldMessage id="estado-error">{form.formState.errors.endereco?.estado?.message}</FieldMessage>
                   </div>
                 </div>
 

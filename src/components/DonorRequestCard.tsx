@@ -27,7 +27,7 @@ import { validateEnvio, MEIO_ENVIO_LABELS, type MeioEnvio } from "@/lib/tracking
 import { BookOpen, User, Calendar, MapPin, Phone, Package, Truck } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { RequestStatusBadge } from "@/components/RequestStatusBadge";
+import { FieldMessage } from "@/components/common/FieldMessage";
 import { RatingForm } from "@/components/RatingForm";
 import {
   aceitarSolicitacao,
@@ -70,6 +70,7 @@ export function DonorRequestCard({
   const [codigoRastreio, setCodigoRastreio] = useState("");
   const [meioEnvio, setMeioEnvio] = useState<MeioEnvio>("correios");
   const [observacaoEnvio, setObservacaoEnvio] = useState("");
+  const [envioError, setEnvioError] = useState<string | null>(null);
   const [dadosEntrega, setDadosEntrega] = useState<DadosEntrega | null>(null);
   const { toast } = useToast();
 
@@ -159,13 +160,10 @@ export function DonorRequestCard({
   const handleRegistrarEnvio = () => {
     const validation = validateEnvio(meioEnvio, codigoRastreio, observacaoEnvio);
     if (!validation.valid) {
-      toast({
-        title: "Dados de envio inválidos",
-        description: validation.message,
-        variant: "destructive",
-      });
+      setEnvioError(validation.message);
       return;
     }
+    setEnvioError(null);
 
     runAction(
       () =>
@@ -349,7 +347,7 @@ export function DonorRequestCard({
       {showActions && solicitacao.status === "pendente" && (
         <CardFooter className="flex-col gap-2">
           {!canAccept && (
-            <p className="text-sm text-amber-600 text-center w-full">
+            <p className="text-sm text-warning text-center w-full">
               Complete seu perfil para aceitar esta doação.
             </p>
           )}
@@ -376,9 +374,22 @@ export function DonorRequestCard({
 
       {showActions && solicitacao.status === "comprada" && (
         <CardFooter className="flex-col gap-3">
+          <form
+            className="flex w-full flex-col gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleRegistrarEnvio();
+            }}
+          >
           <div className="w-full space-y-2">
             <Label htmlFor={`meio-${solicitacao.id}`}>Como o livro será enviado?</Label>
-            <Select value={meioEnvio} onValueChange={(v) => setMeioEnvio(v as MeioEnvio)}>
+            <Select
+              value={meioEnvio}
+              onValueChange={(v) => {
+                setMeioEnvio(v as MeioEnvio);
+                setEnvioError(null);
+              }}
+            >
               <SelectTrigger id={`meio-${solicitacao.id}`}>
                 <SelectValue />
               </SelectTrigger>
@@ -436,10 +447,12 @@ export function DonorRequestCard({
             </div>
           )}
 
-          <Button onClick={handleRegistrarEnvio} isLoading={loading} className="w-full">
+          <FieldMessage>{envioError}</FieldMessage>
+          <Button type="submit" isLoading={loading} className="w-full">
             <Truck aria-hidden="true" />
             Registrar envio
           </Button>
+          </form>
         </CardFooter>
       )}
 

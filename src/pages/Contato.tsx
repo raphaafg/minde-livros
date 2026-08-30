@@ -1,3 +1,4 @@
+import { useState, type FormEvent } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -5,9 +6,53 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { FieldMessage } from "@/components/common/FieldMessage";
 import { Mail, MessageCircle, Instagram, MapPin } from "lucide-react";
 
+const CONTACT_EMAIL = "contato@mindelivros.com.br";
+
+interface ContatoErrors {
+  name?: string;
+  email?: string;
+  message?: string;
+}
+
+function validateContato(form: HTMLFormElement): ContatoErrors {
+  const data = new FormData(form);
+  const name = String(data.get("name") ?? "").trim();
+  const email = String(data.get("email") ?? "").trim();
+  const message = String(data.get("message") ?? "").trim();
+  const errors: ContatoErrors = {};
+
+  if (name.length < 2) errors.name = "Informe seu nome.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Informe um e-mail válido.";
+  if (message.length < 10) errors.message = "Escreva pelo menos 10 caracteres.";
+
+  return errors;
+}
+
 const Contato = () => {
+  const [errors, setErrors] = useState<ContatoErrors>({});
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const next = validateContato(form);
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
+
+    const data = new FormData(form);
+    const name = String(data.get("name") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const subject = String(data.get("subject") ?? "").trim() || "Contato pelo site";
+    const message = String(data.get("message") ?? "").trim();
+
+    // Não há backend de contato: o envio real é o cliente de e-mail do usuário.
+    const body = `Nome: ${name}\nE-mail: ${email}\n\n${message}`;
+    const href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = href;
+  };
+
   const contactMethods = [
     {
       icon: MessageCircle,
@@ -15,7 +60,7 @@ const Contato = () => {
       description: "Fale conosco pelo WhatsApp",
       contact: "+55 (11) 99999-9999",
       link: "https://wa.me/5511999999999",
-      color: "text-green-500"
+      tone: "text-secondary",
     },
     {
       icon: Instagram,
@@ -23,16 +68,16 @@ const Contato = () => {
       description: "Siga-nos no Instagram",
       contact: "@mindelivros",
       link: "https://instagram.com/mindelivros",
-      color: "text-pink-500"
+      tone: "text-highlight",
     },
     {
       icon: Mail,
       title: "E-mail",
       description: "Envie um e-mail",
-      contact: "contato@mindelivros.com.br",
-      link: "mailto:contato@mindelivros.com.br",
-      color: "text-blue-500"
-    }
+      contact: CONTACT_EMAIL,
+      link: `mailto:${CONTACT_EMAIL}`,
+      tone: "text-primary",
+    },
   ];
 
   return (
@@ -61,30 +106,51 @@ const Contato = () => {
                     <CardTitle className="text-2xl">Envie uma mensagem</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <form className="space-y-6">
-                      <div>
-                        <Label htmlFor="name">Nome *</Label>
-                        <Input id="name" placeholder="Seu nome completo" />
-                      </div>
-                      <div>
-                        <Label htmlFor="email">E-mail *</Label>
-                        <Input id="email" type="email" placeholder="seu@email.com" />
-                      </div>
-                      <div>
-                        <Label htmlFor="subject">Assunto</Label>
-                        <Input id="subject" placeholder="Assunto da mensagem" />
-                      </div>
-                      <div>
-                        <Label htmlFor="message">Mensagem *</Label>
-                        <Textarea 
-                          id="message" 
-                          placeholder="Escreva sua mensagem aqui..."
-                          rows={6}
+                    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                      <div className="space-y-2">
+                        <Label htmlFor="name">Nome</Label>
+                        <Input
+                          id="name"
+                          name="name"
+                          autoComplete="name"
+                          aria-invalid={Boolean(errors.name)}
+                          aria-describedby="name-error"
                         />
+                        <FieldMessage id="name-error">{errors.name}</FieldMessage>
                       </div>
-                      <Button variant="hero" className="w-full">
-                        Enviar Mensagem
+                      <div className="space-y-2">
+                        <Label htmlFor="email">E-mail</Label>
+                        <Input
+                          id="email"
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          aria-invalid={Boolean(errors.email)}
+                          aria-describedby="email-error"
+                        />
+                        <FieldMessage id="email-error">{errors.email}</FieldMessage>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="subject">Assunto</Label>
+                        <Input id="subject" name="subject" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="message">Mensagem</Label>
+                        <Textarea
+                          id="message"
+                          name="message"
+                          rows={6}
+                          aria-invalid={Boolean(errors.message)}
+                          aria-describedby="message-error"
+                        />
+                        <FieldMessage id="message-error">{errors.message}</FieldMessage>
+                      </div>
+                      <Button type="submit" variant="hero" className="w-full">
+                        Enviar mensagem
                       </Button>
+                      <p className="text-xs text-muted-foreground">
+                        O envio abre o seu aplicativo de e-mail. Ainda não há formulário no servidor.
+                      </p>
                     </form>
                   </CardContent>
                 </Card>
@@ -102,7 +168,7 @@ const Contato = () => {
                       return (
                         <Card key={index} className="p-4">
                           <div className="flex items-center gap-4">
-                            <div className={`p-3 rounded-full bg-muted ${method.color}`}>
+                            <div className={`p-3 rounded-full bg-muted ${method.tone}`}>
                               <IconComponent className="h-5 w-5" />
                             </div>
                             <div className="flex-1">

@@ -11,7 +11,8 @@ import { toast } from '@/hooks/use-toast';
 import { BookOpen, ArrowLeft } from 'lucide-react';
 
 const Auth = () => {
-  const [isLoading, setIsLoading] = useState(false);
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [registerLoading, setRegisterLoading] = useState(false);
   const { signUp, signIn, user } = useAuth();
   const navigate = useNavigate();
 
@@ -24,7 +25,7 @@ const Auth = () => {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+    setRegisterLoading(true);
 
     const formData = new FormData(e.target as HTMLFormElement);
     const email = formData.get('email') as string;
@@ -39,7 +40,7 @@ const Auth = () => {
         description: "As senhas não coincidem",
         variant: "destructive",
       });
-      setIsLoading(false);
+      setRegisterLoading(false);
       return;
     }
 
@@ -63,12 +64,12 @@ const Auth = () => {
       });
     }
 
-    setIsLoading(false);
+    setRegisterLoading(false);
   };
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+    setLoginLoading(true);
 
     const formData = new FormData(e.target as HTMLFormElement);
     const email = formData.get('email') as string;
@@ -91,7 +92,7 @@ const Auth = () => {
       });
     }
 
-    setIsLoading(false);
+    setLoginLoading(false);
   };
 
   return (
@@ -147,7 +148,7 @@ const Auth = () => {
                       required
                     />
                   </div>
-                  <Button type="submit" className="w-full" isLoading={isLoading}>
+                  <Button type="submit" className="w-full" isLoading={loginLoading}>
                     Entrar
                   </Button>
                 </form>
@@ -188,8 +189,14 @@ const Auth = () => {
                   </div>
                   
                   <div className="space-y-3">
-                    <Label>Tipo de Usuário</Label>
-                    <RadioGroup defaultValue="consumidor" name="tipoUsuario">
+                    <p id="tipo-usuario-label" className="text-sm font-medium leading-none">
+                      Tipo de usuário
+                    </p>
+                    <RadioGroup
+                      defaultValue="consumidor"
+                      name="tipoUsuario"
+                      aria-labelledby="tipo-usuario-label"
+                    >
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="consumidor" id="consumidor" />
                         <Label htmlFor="consumidor">
@@ -239,7 +246,7 @@ const Auth = () => {
                     />
                   </div>
                   
-                  <Button type="submit" className="w-full" isLoading={isLoading}>
+                  <Button type="submit" className="w-full" isLoading={registerLoading}>
                     Criar Conta
                   </Button>
                 </form>

@@ -247,14 +247,19 @@ const Admin = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                <form onSubmit={handleBusca} className="flex gap-2 flex-1 max-w-md">
+                <form role="search" onSubmit={handleBusca} className="flex gap-2 flex-1 max-w-md">
+                  <label htmlFor="busca-titulo" className="sr-only">
+                    Buscar por título do livro
+                  </label>
                   <Input
+                    id="busca-titulo"
+                    type="search"
                     placeholder="Buscar por título do livro..."
                     value={buscaInput}
                     onChange={(e) => setBuscaInput(e.target.value)}
                   />
                   <Button type="submit" variant="secondary" size="icon" aria-label="Buscar">
-                    <Search className="h-4 w-4" />
+                    <Search className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </form>
                 <Button

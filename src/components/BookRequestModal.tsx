@@ -94,7 +94,7 @@ export function BookRequestModal({
         </DialogHeader>
 
         {book && (
-          <div className="space-y-6">
+          <form onSubmit={(e) => { e.preventDefault(); void handleSubmit(); }} className="space-y-6">
             {/* Book Details */}
             <div className="flex gap-4 p-4 bg-muted/50 rounded-lg">
               <div className="flex-shrink-0">
@@ -150,6 +150,7 @@ export function BookRequestModal({
                 placeholder="Explique por que você precisa deste livro. Esta informação ajudará os doadores a entender sua necessidade..."
                 value={justificativa}
                 onChange={(e) => setJustificativa(e.target.value)}
+                aria-invalid={!justificativa.trim() ? true : undefined}
                 className="min-h-[100px]"
                 maxLength={500}
               />
@@ -160,18 +161,18 @@ export function BookRequestModal({
 
             {/* Actions */}
             <div className="flex justify-end gap-3">
-              <Button variant="outline" onClick={onClose} disabled={loading}>
+              <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
                 Cancelar
               </Button>
               <Button
-                onClick={handleSubmit}
+                type="submit"
                 disabled={!justificativa.trim() || !profileComplete}
                 isLoading={loading}
               >
                 Enviar Solicitação
               </Button>
             </div>
-          </div>
+          </form>
         )}
       </DialogContent>
     </Dialog>

@@ -409,14 +409,25 @@ da revisão de formulários e ficou fora daqui para não misturar mutação com 
 
 ---
 
-### Bloco 5.5 — Formulários
+### Bloco 5.5 — Formulários ✅ concluído (29/08/2026)
 
-1. ~~UX-01: `<form onSubmit>` na busca (A1, A2)~~ — feito no Bloco 5.4
-2. `Contato.tsx` — `onSubmit` real ou `type="button"` (corrige A3)
-3. Labels e `aria-label` faltantes (corrige A4, A5)
-4. `focus-visible` em `RatingForm` (corrige A8)
-5. Erros de validação com entrada suave, sem salto de layout
-6. Telas: `Auth`, `Perfil`, `Contato`, `BookRequestModal`, `RatingForm`, form de envio do `DonorRequestCard`
+A busca de `Solicitar` já tinha virado `<form>` no 5.4. Este bloco fecha o restante.
+
+**A3 — Contato.** O `<form>` não tinha `onSubmit`: o botão era submit implícito que recarregava a página e descartava o texto. Agora valida no cliente (nome, e-mail, mensagem) e abre `mailto:` com o corpo montado. Não inventamos um backend de contato — o aviso no rodapé do form deixa isso explícito.
+
+**A4/A5 — labels.** `RadioGroup` de tipo de usuário em `Auth` passou a ter `aria-labelledby`. Estado no `Perfil` ganhou `htmlFor` + `id` no trigger. Busca admin ganhou `<label className="sr-only">`.
+
+**A8 — RatingForm.** `focus:` trocado por `focus-visible:` (o anel não aparece no clique). Estrelas usam o token `highlight` em vez de `yellow-400`. O envio é `type="submit"` de um `<form>` real.
+
+**Erros sem salto.** `FieldMessage` reserva `min-h-5`. `Perfil` e `Contato` aplicam; o form de envio do doador passou a mostrar a validação inline em vez de só toast.
+
+**Auth.** Login e cadastro tinham o mesmo `isLoading`: submeter um recarregava o spinner do outro. Cada aba tem o próprio estado.
+
+`BookRequestModal` e o registro de envio viraram `<form onSubmit>`. Enter envia; o botão Cancelar é `type="button"` para não competir.
+
+Optimistic UI de bloquear conta **não** entrou: é mutação administrativa com auditoria, e responder “já bloqueado” antes do banco confirmar mente sobre um ato irreversível. Continua no 5.9 se fizer sentido.
+
+**Validação:** `tsc --noEmit` ✓ · `lint` 0 erros · `build` ✓
 
 ---
 
