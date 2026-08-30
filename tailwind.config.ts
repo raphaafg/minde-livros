@@ -194,6 +194,7 @@ export default {
         "fade-in": "fade-in var(--duration-medium) var(--ease-out) both",
         "fade-out": "fade-out var(--duration-fast) var(--ease-in) both",
         "fade-in-up": "fade-in-up var(--duration-slow) var(--ease-out) both",
+        "fade-in-up-list": "fade-in-up var(--duration-medium) var(--ease-out) both",
         "fade-out-down": "fade-out-down var(--duration-fast) var(--ease-in) both",
         "scale-in": "scale-in var(--duration-medium) var(--ease-out) both",
         "scale-out": "scale-out var(--duration-fast) var(--ease-in) both",

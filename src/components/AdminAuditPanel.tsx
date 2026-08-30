@@ -13,6 +13,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { ListRowsSkeleton } from "@/components/common/skeletons";
+import { StaggerItem } from "@/components/common/Stagger";
 import {
   EVENTOS_AUDITORIA,
   fetchAuditoriaAdmin,
@@ -59,8 +60,8 @@ export function AdminAuditPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-4 items-end">
-        <div className="space-y-1 min-w-[200px]">
+        <div className="flex flex-wrap items-end gap-4">
+        <div className="w-full min-w-0 space-y-1 sm:w-56">
           <Label htmlFor="filtro-evento">Filtrar por evento</Label>
           <Select
             value={filtroEvento}
@@ -105,8 +106,9 @@ export function AdminAuditPanel() {
         />
       ) : (
         <div className="space-y-2">
-          {eventos.map((ev) => (
-            <Card key={ev.id}>
+          {eventos.map((ev, index) => (
+            <StaggerItem key={ev.id} index={index}>
+            <Card>
               <CardContent className="py-3 text-sm">
                 <div className="flex flex-wrap justify-between gap-2">
                   <span className="font-medium">{labelEventoAuditoria(ev.evento)}</span>
@@ -126,6 +128,7 @@ export function AdminAuditPanel() {
                 )}
               </CardContent>
             </Card>
+            </StaggerItem>
           ))}
         </div>
       )}

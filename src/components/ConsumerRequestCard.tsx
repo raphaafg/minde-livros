@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { interactiveCardClassName } from "@/lib/card-styles";
+import { BookCover } from "@/components/common/BookCover";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -13,7 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
-import { BookOpen, Calendar, Truck, CheckCircle } from "lucide-react";
+import { Calendar, Truck, CheckCircle } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { RequestStatusBadge } from "@/components/RequestStatusBadge";
@@ -108,28 +110,21 @@ export function ConsumerRequestCard({ solicitacao, onUpdate }: ConsumerRequestCa
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex justify-between items-start gap-2">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-primary shrink-0" />
+    <Card className={interactiveCardClassName}>
+      <CardHeader className="px-5 pb-3 pt-5">
+        <div className="flex items-start justify-between gap-3">
+          <CardTitle className="text-base font-semibold tracking-tight">
             {solicitacao.livro_titulo}
           </CardTitle>
           <RequestStatusBadge status={solicitacao.status} />
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 px-5">
         <div className="flex gap-4">
-          {solicitacao.livro_capa_url && (
-            <img
-              src={solicitacao.livro_capa_url}
-              alt={solicitacao.livro_titulo}
-              className="w-20 h-28 object-cover rounded"
-            />
-          )}
-          <div className="flex-1 space-y-1 text-sm text-muted-foreground">
-            {solicitacao.livro_autor && <p>Autor: {solicitacao.livro_autor}</p>}
-            {solicitacao.livro_isbn && <p>ISBN: {solicitacao.livro_isbn}</p>}
+          <BookCover src={solicitacao.livro_capa_url} alt="" />
+          <div className="min-w-0 flex-1 space-y-1 text-sm text-muted-foreground">
+            {solicitacao.livro_autor && <p>{solicitacao.livro_autor}</p>}
+            {solicitacao.livro_isbn && <p className="font-mono text-xs">{solicitacao.livro_isbn}</p>}
           </div>
         </div>
 
@@ -202,7 +197,7 @@ export function ConsumerRequestCard({ solicitacao, onUpdate }: ConsumerRequestCa
       </CardContent>
 
       {podeCancelar && solicitacao.status !== "cancelada" && solicitacao.status !== "entregue" && (
-        <CardFooter>
+        <CardFooter className="px-5">
           <Button
             variant="outline"
             onClick={() => setConfirmCancelOpen(true)}
@@ -215,7 +210,7 @@ export function ConsumerRequestCard({ solicitacao, onUpdate }: ConsumerRequestCa
       )}
 
       {solicitacao.status === "enviada" && (
-        <CardFooter>
+        <CardFooter className="px-5">
           <Button
             onClick={() => setConfirmReceiveOpen(true)}
             disabled={loading}

@@ -8,6 +8,7 @@ import { BookOpen, AlertCircle, Search } from "lucide-react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { BookResultsSkeleton, FormFieldsSkeleton } from "@/components/common/skeletons";
+import { StaggerItem } from "@/components/common/Stagger";
 import { useGoogleBooks, type BookSearchResult } from "@/hooks/useGoogleBooks";
 import { BookSearchCard } from "@/components/BookSearchCard";
 import { BookRequestModal } from "@/components/BookRequestModal";
@@ -202,12 +203,13 @@ const Solicitar = () => {
                   <div>
                     <h3 className="font-semibold mb-4">Resultados da busca ({books.length})</h3>
                     <div className="grid gap-4 md:grid-cols-2">
-                      {books.map((book) => (
-                        <BookSearchCard
-                          key={book.id}
-                          book={book}
-                          onSelect={handleBookSelect}
-                        />
+                      {books.map((book, index) => (
+                        <StaggerItem key={book.id} index={index}>
+                          <BookSearchCard
+                            book={book}
+                            onSelect={handleBookSelect}
+                          />
+                        </StaggerItem>
                       ))}
                     </div>
                   </div>

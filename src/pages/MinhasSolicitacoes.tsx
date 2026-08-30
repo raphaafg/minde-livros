@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getErrorMessage } from "@/lib/errors";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
-import { RequestGridSkeleton, StatsRowSkeleton } from "@/components/common/skeletons";
+import { StaggerItem } from "@/components/common/Stagger";
 import { BookOpen } from "lucide-react";
 import type { Solicitacao } from "@/services/solicitacoes";
 
@@ -136,13 +136,14 @@ const MinhasSolicitacoes = () => {
             ) : (
               <>
                 <ConsumerDashboard userId={user!.id} />
-                <div className="grid md:grid-cols-2 gap-4">
-                  {solicitacoes.map((solicitacao) => (
-                    <ConsumerRequestCard
-                      key={solicitacao.id}
-                      solicitacao={solicitacao}
-                      onUpdate={() => fetchSolicitacoes({ silent: true })}
-                    />
+                <div className="grid gap-4 md:grid-cols-2">
+                  {solicitacoes.map((solicitacao, index) => (
+                    <StaggerItem key={solicitacao.id} index={index}>
+                      <ConsumerRequestCard
+                        solicitacao={solicitacao}
+                        onUpdate={() => fetchSolicitacoes({ silent: true })}
+                      />
+                    </StaggerItem>
                   ))}
                 </div>
               </>

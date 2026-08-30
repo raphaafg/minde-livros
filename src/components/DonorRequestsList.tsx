@@ -7,6 +7,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { RequestGridSkeleton } from "@/components/common/skeletons";
+import { StaggerItem } from "@/components/common/Stagger";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Solicitacao = Tables<"solicitacoes">;
@@ -111,15 +112,16 @@ export function DonorRequestsList({
             description="Todos os pedidos abertos já foram atendidos. Volte mais tarde para ver novos."
           />
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {pendentes.map((solicitacao) => (
-              <DonorRequestCard
-                key={solicitacao.id}
-                solicitacao={solicitacao}
-                onUpdate={refresh}
-                showActions={true}
-                canAccept={canAccept}
-              />
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {pendentes.map((solicitacao, index) => (
+              <StaggerItem key={solicitacao.id} index={index}>
+                <DonorRequestCard
+                  solicitacao={solicitacao}
+                  onUpdate={refresh}
+                  showActions={true}
+                  canAccept={canAccept}
+                />
+              </StaggerItem>
             ))}
           </div>
         )}
@@ -137,15 +139,16 @@ export function DonorRequestsList({
             }
           />
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {minhas.map((solicitacao) => (
-              <DonorRequestCard
-                key={solicitacao.id}
-                solicitacao={solicitacao}
-                onUpdate={refresh}
-                showActions={true}
-                isAdmin={isAdmin}
-              />
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {minhas.map((solicitacao, index) => (
+              <StaggerItem key={solicitacao.id} index={index}>
+                <DonorRequestCard
+                  solicitacao={solicitacao}
+                  onUpdate={refresh}
+                  showActions={true}
+                  isAdmin={isAdmin}
+                />
+              </StaggerItem>
             ))}
           </div>
         )}

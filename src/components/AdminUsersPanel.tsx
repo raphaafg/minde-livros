@@ -26,6 +26,7 @@ import { Ban, CheckCircle, Search, UserX } from "lucide-react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { ListRowsSkeleton } from "@/components/common/skeletons";
+import { StaggerItem } from "@/components/common/Stagger";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -144,8 +145,9 @@ export function AdminUsersPanel() {
         />
       ) : (
         <div className="space-y-3">
-          {usuarios.map((u) => (
-            <Card key={u.user_id}>
+          {usuarios.map((u, index) => (
+            <StaggerItem key={u.user_id} index={index}>
+            <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-base flex flex-wrap items-center gap-2">
                   {u.nome_completo || "Sem nome"}
@@ -205,6 +207,7 @@ export function AdminUsersPanel() {
                 )}
               </CardContent>
             </Card>
+            </StaggerItem>
           ))}
         </div>
       )}

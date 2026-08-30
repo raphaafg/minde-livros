@@ -1,7 +1,10 @@
+import { Building2, Calendar } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { BookOpen, Calendar, Building2 } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookCover } from "@/components/common/BookCover";
+import { interactiveCardClassName } from "@/lib/card-styles";
+import { cn } from "@/lib/utils";
 import type { BookSearchResult } from "@/hooks/useGoogleBooks";
 
 interface BookSearchCardProps {
@@ -11,76 +14,52 @@ interface BookSearchCardProps {
 }
 
 export function BookSearchCard({ book, onSelect, disabled }: BookSearchCardProps) {
-  const formatAuthors = (authors?: string[]) => {
-    if (!authors || authors.length === 0) return "Autor não informado";
-    return authors.join(", ");
-  };
-
-  const formatYear = (publishedDate?: string) => {
-    if (!publishedDate) return null;
-    return new Date(publishedDate).getFullYear();
-  };
+  const authors =
+    book.authors && book.authors.length > 0 ? book.authors.join(", ") : "Autor não informado";
+  const year = book.publishedDate ? new Date(book.publishedDate).getFullYear() : null;
+  const description = book.description?.replace(/<[^>]*>/g, "");
 
   return (
-    <Card className="hover:shadow-md transition-shadow">
-      <CardHeader className="pb-3">
-        <div className="flex gap-4">
-          <div className="flex-shrink-0">
-            {book.thumbnail ? (
-              <img
-                src={book.thumbnail}
-                alt={`Capa do livro ${book.title}`}
-                className="w-16 h-20 object-cover rounded border"
-              />
-            ) : (
-              <div className="w-16 h-20 bg-muted rounded border flex items-center justify-center">
-                <BookOpen className="w-6 h-6 text-muted-foreground" />
-              </div>
-            )}
-          </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-sm line-clamp-2 mb-1">
-              {book.title}
-            </h3>
-            <p className="text-sm text-muted-foreground mb-2">
-              {formatAuthors(book.authors)}
-            </p>
-            <div className="flex flex-wrap gap-2">
+    <Card className={cn(interactiveCardClassName, "overflow-hidden")}>
+      <CardContent className="flex gap-4 p-5">
+        <BookCover src={book.thumbnail} alt="" size="sm" />
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-semibold leading-snug tracking-tight">{book.title}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">{authors}</p>
+          {(book.publisher || year) && (
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
               {book.publisher && (
-                <Badge variant="secondary" className="text-xs">
-                  <Building2 className="w-3 h-3 mr-1" />
-                  {book.publisher}
-                </Badge>
+                <>
+                  <Building2 className="size-3 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{book.publisher}</span>
+                </>
               )}
-              {formatYear(book.publishedDate) && (
-                <Badge variant="outline" className="text-xs">
-                  <Calendar className="w-3 h-3 mr-1" />
-                  {formatYear(book.publishedDate)}
-                </Badge>
+              {book.publisher && year && <span aria-hidden="true">·</span>}
+              {year && (
+                <>
+                  <Calendar className="size-3 shrink-0" aria-hidden="true" />
+                  {year}
+                </>
               )}
-              {book.isbn && (
-                <Badge variant="outline" className="text-xs">
-                  ISBN: {book.isbn}
-                </Badge>
-              )}
-            </div>
-          </div>
+            </p>
+          )}
+          {book.isbn && (
+            <p className="mt-1 font-mono text-xs text-muted-foreground">{book.isbn}</p>
+          )}
+          {description && (
+            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+              {description}
+            </p>
+          )}
+          <Button
+            onClick={() => onSelect(book)}
+            disabled={disabled}
+            className="mt-3 w-full"
+            size="sm"
+          >
+            Solicitar este livro
+          </Button>
         </div>
-      </CardHeader>
-      <CardContent className="pt-0">
-        {book.description && (
-          <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
-            {book.description.replace(/<[^>]*>/g, '')}
-          </p>
-        )}
-        <Button
-          onClick={() => onSelect(book)}
-          disabled={disabled}
-          className="w-full"
-          size="sm"
-        >
-          Solicitar este livro
-        </Button>
       </CardContent>
     </Card>
   );

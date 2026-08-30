@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { interactiveCardClassName } from "@/lib/card-styles";
+import { BookCover } from "@/components/common/BookCover";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,10 +26,11 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
 import { validateEnvio, MEIO_ENVIO_LABELS, type MeioEnvio } from "@/lib/tracking";
-import { BookOpen, User, Calendar, MapPin, Phone, Package, Truck } from "lucide-react";
+import { Calendar, MapPin, Phone, Package, Truck } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { FieldMessage } from "@/components/common/FieldMessage";
+import { RequestStatusBadge } from "@/components/RequestStatusBadge";
 import { RatingForm } from "@/components/RatingForm";
 import {
   aceitarSolicitacao,
@@ -204,35 +207,21 @@ export function DonorRequestCard({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex justify-between items-start gap-2">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-primary shrink-0" />
+    <Card className={interactiveCardClassName}>
+      <CardHeader className="px-5 pb-3 pt-5">
+        <div className="flex items-start justify-between gap-3">
+          <CardTitle className="text-base font-semibold tracking-tight">
             {solicitacao.livro_titulo}
           </CardTitle>
           <RequestStatusBadge status={solicitacao.status} />
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 px-5">
         <div className="flex gap-4">
-          {solicitacao.livro_capa_url && (
-            <img
-              src={solicitacao.livro_capa_url}
-              alt={solicitacao.livro_titulo}
-              className="w-20 h-28 object-cover rounded"
-            />
-          )}
-          <div className="flex-1 space-y-2">
-            {solicitacao.livro_autor && (
-              <p className="text-sm text-muted-foreground flex items-center gap-2">
-                <User className="h-4 w-4" />
-                {solicitacao.livro_autor}
-              </p>
-            )}
-            {solicitacao.livro_isbn && (
-              <p className="text-sm text-muted-foreground">ISBN: {solicitacao.livro_isbn}</p>
-            )}
+          <BookCover src={solicitacao.livro_capa_url} alt="" />
+          <div className="min-w-0 flex-1 space-y-1 text-sm text-muted-foreground">
+            {solicitacao.livro_autor && <p>{solicitacao.livro_autor}</p>}
+            {solicitacao.livro_isbn && <p className="font-mono text-xs">{solicitacao.livro_isbn}</p>}
           </div>
         </div>
 
@@ -276,9 +265,8 @@ export function DonorRequestCard({
           </div>
         )}
 
-        <div className="pt-2 border-t">
-          <p className="text-sm font-medium mb-1">Justificativa:</p>
-          <p className="text-sm text-muted-foreground">{solicitacao.justificativa}</p>
+        <div className="space-y-1.5">
+          <p className="text-sm leading-relaxed text-muted-foreground">{solicitacao.justificativa}</p>
         </div>
 
         {mostrarEntrega && dadosEntrega && (
@@ -345,7 +333,7 @@ export function DonorRequestCard({
       </CardContent>
 
       {showActions && solicitacao.status === "pendente" && (
-        <CardFooter className="flex-col gap-2">
+        <CardFooter className="flex-col gap-2 px-5">
           {!canAccept && (
             <p className="text-sm text-warning text-center w-full">
               Complete seu perfil para aceitar esta doação.
@@ -364,7 +352,7 @@ export function DonorRequestCard({
       )}
 
       {showActions && solicitacao.status === "aceita" && (
-        <CardFooter>
+        <CardFooter className="px-5">
           <Button onClick={handleRegistrarCompra} isLoading={loading} className="w-full">
             <Package aria-hidden="true" />
             Registrar compra
@@ -373,7 +361,7 @@ export function DonorRequestCard({
       )}
 
       {showActions && solicitacao.status === "comprada" && (
-        <CardFooter className="flex-col gap-3">
+        <CardFooter className="flex-col gap-3 px-5">
           <form
             className="flex w-full flex-col gap-3"
             onSubmit={(e) => {
@@ -461,7 +449,7 @@ export function DonorRequestCard({
         solicitacao.status !== "pendente" &&
         solicitacao.status !== "cancelada" &&
         solicitacao.status !== "entregue" && (
-          <CardFooter>
+          <CardFooter className="px-5">
             <Button
               onClick={() => setConfirmOpen(true)}
               disabled={loading}

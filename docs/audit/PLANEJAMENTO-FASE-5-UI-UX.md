@@ -431,12 +431,19 @@ Optimistic UI de bloquear conta **não** entrou: é mutação administrativa com
 
 ---
 
-### Bloco 5.6 — Cards e listas
+### Bloco 5.6 — Cards e listas ✅ concluído (29/08/2026)
 
-1. `ConsumerRequestCard` / `DonorRequestCard` — hierarquia tipográfica, densidade, hover sutil
-2. `BookSearchCard` — proporção de capa, `loading="lazy"`, dimensões explícitas
-3. Painéis Admin — reduzir densidade, `min-w` fixos, tabs aninhadas
-4. Listas com entrada escalonada discreta
+**Capa estável.** `BookCover` reserva 80×112 (lista) ou 64×96 (busca, ~2:3). Sem URL a caixa continua lá — a grade não dança. `loading="lazy"` + `width`/`height` no `<img>`.
+
+**Hierarquia.** Título do card é `text-base`/`tracking-tight`; autor e ISBN são muted, sem ícone duplicando a capa. Justificativa perdeu o rótulo “Justificativa:” — o texto já se explica. Badges de editora na busca viraram uma linha de metadados.
+
+**Hover.** `interactiveCardClassName`: 1px e `shadow-sm`. O `hover:shadow-md` da busca era o salto que a auditoria apontou.
+
+**Stagger.** `StaggerItem` atrasa 40ms por item e para no oitavo. Animação `fade-in-up-list` (200ms). Com reduced motion a duração global já é 1ms.
+
+**Admin.** Tabs aninhadas Todas/Ativas viraram dois botões no mesmo nível. Filtros `w-full sm:w-44` no lugar de `min-w` fixo. Métricas usam `StatCard`. Empty da lista de solicitações saiu de baixo das abas (aparecia também em Usuários) e foi para o recorte vazio.
+
+**Validação:** `tsc --noEmit` ✓ · `lint` 0 erros · `build` ✓
 
 ---
 

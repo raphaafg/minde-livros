@@ -26,7 +26,10 @@ import { calcularTimeline } from "@/lib/solicitacao-timeline";
 import { getErrorMessage } from "@/lib/errors";
 import { useToast } from "@/hooks/use-toast";
 import type { Tables } from "@/integrations/supabase/types";
-import { Shield, BarChart3, AlertCircle, Download, Search } from "lucide-react";
+import { Shield, Download, Search } from "lucide-react";
+import { EmptyState } from "@/components/common/EmptyState";
+import { StatCard } from "@/components/common/StatCard";
+import { StaggerItem } from "@/components/common/Stagger";
 import { ListRowsSkeleton, StatsRowSkeleton } from "@/components/common/skeletons";
 
 type Solicitacao = Tables<"solicitacoes">;
@@ -56,6 +59,7 @@ const Admin = () => {
   const [filtroStatus, setFiltroStatus] = useState("todos");
   const [buscaTitulo, setBuscaTitulo] = useState("");
   const [buscaInput, setBuscaInput] = useState("");
+  const [listaView, setListaView] = useState<"todas" | "ativas">("todas");
 
   const loadData = useCallback(async () => {
     try {
@@ -119,14 +123,16 @@ const Admin = () => {
   const renderCards = (lista: Solicitacao[]) => {
     if (lista.length === 0) {
       return (
-        <p className="text-muted-foreground col-span-2 text-center py-8">
-          Nenhuma solicitação encontrada com os filtros atuais.
-        </p>
+        <EmptyState
+          className="col-span-full"
+          title="Nenhuma solicitação neste recorte"
+          description="Ajuste o status ou o título buscado."
+        />
       );
     }
-    return lista.map((s) => (
-      <DonorRequestCard
-        key={s.id}
+    return lista.map((s, index) => (
+      <StaggerItem key={s.id} index={index}>
+        <DonorRequestCard
         solicitacao={s}
         onUpdate={loadData}
         showActions={true}
@@ -137,7 +143,8 @@ const Admin = () => {
           doador: s.doador_id ? participantes.get(s.doador_id) : null,
           timeline: calcularTimeline(s),
         }}
-      />
+        />
+      </StaggerItem>
     ));
   };
 
@@ -187,19 +194,9 @@ const Admin = () => {
             <p className="text-muted-foreground mt-2">Visão global do MINDÊ LIVROS</p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
             {statCards.map((s) => (
-              <Card key={s.label}>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium flex items-center gap-2">
-                    <BarChart3 className="h-4 w-4" />
-                    {s.label}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{s.value}</div>
-                </CardContent>
-              </Card>
+              <StatCard key={s.label} label={s.label} value={s.value} />
             ))}
           </div>
 
@@ -231,8 +228,8 @@ const Admin = () => {
             </TabsList>
 
             <TabsContent value="solicitacoes" className="space-y-4">
-              <div className="flex flex-wrap gap-4 items-end">
-                <div className="space-y-1 min-w-[160px]">
+              <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+                <div className="w-full space-y-1 sm:w-44">
                   <Label htmlFor="filtro-status">Status</Label>
                   <Select value={filtroStatus} onValueChange={setFiltroStatus}>
                     <SelectTrigger id="filtro-status">
@@ -273,18 +270,27 @@ const Admin = () => {
                 </Button>
               </div>
 
-              <Tabs defaultValue="todas">
-                <TabsList>
-                  <TabsTrigger value="todas">Todas ({filtradas.length})</TabsTrigger>
-                  <TabsTrigger value="ativas">Ativas ({ativas.length})</TabsTrigger>
-                </TabsList>
-                <TabsContent value="todas" className="grid md:grid-cols-2 gap-4 mt-4">
-                  {renderCards(filtradas)}
-                </TabsContent>
-                <TabsContent value="ativas" className="grid md:grid-cols-2 gap-4 mt-4">
-                  {renderCards(ativas)}
-                </TabsContent>
-              </Tabs>
+              <div className="flex gap-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={listaView === "todas" ? "secondary" : "ghost"}
+                  onClick={() => setListaView("todas")}
+                >
+                  Todas ({filtradas.length})
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={listaView === "ativas" ? "secondary" : "ghost"}
+                  onClick={() => setListaView("ativas")}
+                >
+                  Ativas ({ativas.length})
+                </Button>
+              </div>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                {renderCards(listaView === "ativas" ? ativas : filtradas)}
+              </div>
             </TabsContent>
 
             <TabsContent value="usuarios">
@@ -295,13 +301,6 @@ const Admin = () => {
               <AdminAuditPanel />
             </TabsContent>
           </Tabs>
-
-          {solicitacoes.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground flex flex-col items-center gap-2">
-              <AlertCircle className="h-8 w-8" />
-              Sem solicitações para gerenciar.
-            </div>
-          )}
         </div>
       </div>
       <Footer />
