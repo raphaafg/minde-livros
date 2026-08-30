@@ -26,7 +26,8 @@ import { calcularTimeline } from "@/lib/solicitacao-timeline";
 import { getErrorMessage } from "@/lib/errors";
 import { useToast } from "@/hooks/use-toast";
 import type { Tables } from "@/integrations/supabase/types";
-import { Shield, BarChart3, AlertCircle, Loader2, Download, Search } from "lucide-react";
+import { Shield, BarChart3, AlertCircle, Download, Search } from "lucide-react";
+import { ListRowsSkeleton, StatsRowSkeleton } from "@/components/common/skeletons";
 
 type Solicitacao = Tables<"solicitacoes">;
 
@@ -140,15 +141,31 @@ const Admin = () => {
     ));
   };
 
-  if (authLoading || profileLoading || loading) {
+  const isLoading = authLoading || profileLoading || loading;
+
+  // Sem sessão ou sem privilégio: nada da tela administrativa deve aparecer,
+  // nem como esqueleto.
+  if (!isLoading && (!user || !isAdmin)) return null;
+
+  if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="pt-16 pb-12">
+          <div className="container mx-auto px-4 max-w-6xl py-12">
+            <div className="text-center mb-8">
+              <Shield className="h-12 w-12 mx-auto mb-4 text-primary" />
+              <h1 className="text-3xl font-bold">Administração</h1>
+              <p className="text-muted-foreground mt-2">Visão global do MINDÊ LIVROS</p>
+            </div>
+            <StatsRowSkeleton className="mb-8" />
+            <ListRowsSkeleton count={4} />
+          </div>
+        </div>
+        <Footer />
       </div>
     );
   }
-
-  if (!user || !isAdmin) return null;
 
   const statCards = stats
     ? [

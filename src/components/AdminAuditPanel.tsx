@@ -9,30 +9,33 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
+import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
+import { ListRowsSkeleton } from "@/components/common/skeletons";
 import {
   EVENTOS_AUDITORIA,
   fetchAuditoriaAdmin,
   labelEventoAuditoria,
   type AuditEntry,
 } from "@/services/admin";
-import { ClipboardList, Loader2 } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 const PAGE_SIZE = 50;
 
 export function AdminAuditPanel() {
-  const { toast } = useToast();
   const [eventos, setEventos] = useState<AuditEntry[]>([]);
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
   const [filtroEvento, setFiltroEvento] = useState<string>("todos");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const result = await fetchAuditoriaAdmin(
         offset,
@@ -41,16 +44,14 @@ export function AdminAuditPanel() {
       );
       setEventos(result.eventos);
       setTotal(result.total);
-    } catch (error) {
-      toast({
-        title: "Erro ao carregar auditoria",
-        description: getErrorMessage(error, "Não foi possível listar eventos."),
-        variant: "destructive",
-      });
+    } catch (err) {
+      // A trilha de auditoria é a razão de existir do painel: um toast que some
+      // deixaria a lista vazia sem explicar por quê.
+      setError(getErrorMessage(err, "Não foi possível listar os eventos de auditoria."));
     } finally {
       setLoading(false);
     }
-  }, [offset, filtroEvento, toast]);
+  }, [offset, filtroEvento]);
 
   useEffect(() => {
     load();
@@ -84,14 +85,24 @@ export function AdminAuditPanel() {
       </div>
 
       {loading && eventos.length === 0 ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin" />
-        </div>
+        <ListRowsSkeleton count={6} />
+      ) : error ? (
+        <ErrorState
+          title="Não foi possível carregar a auditoria"
+          description={error}
+          onRetry={load}
+          isRetrying={loading}
+        />
       ) : eventos.length === 0 ? (
-        <p className="text-muted-foreground text-center py-8 flex flex-col items-center gap-2">
-          <ClipboardList className="h-8 w-8" />
-          Nenhum evento registrado ainda.
-        </p>
+        <EmptyState
+          icon={ClipboardList}
+          title="Nenhum evento registrado"
+          description={
+            filtroEvento === "todos"
+              ? "Ações administrativas e mudanças de status aparecerão aqui."
+              : "Nenhum evento desse tipo no período. Tente outro filtro."
+          }
+        />
       ) : (
         <div className="space-y-2">
           {eventos.map((ev) => (

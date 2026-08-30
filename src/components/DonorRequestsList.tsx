@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DonorRequestCard } from "./DonorRequestCard";
-import { AlertCircle } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { HandHeart, Inbox } from "lucide-react";
 import { getErrorMessage } from "@/lib/errors";
+import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
+import { RequestGridSkeleton } from "@/components/common/skeletons";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Solicitacao = Tables<"solicitacoes">;
@@ -19,10 +21,14 @@ export function DonorRequestsList({
   const [pendentes, setPendentes] = useState<Solicitacao[]>([]);
   const [minhas, setMinhas] = useState<Solicitacao[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const { toast } = useToast();
 
-  const fetchRequests = async () => {
+  /** `silent` mantém a lista na tela quando o recarregamento vem de uma ação. */
+  const fetchRequests = async ({ silent = false }: { silent?: boolean } = {}) => {
+    if (!silent) setLoading(true);
+    setError(null);
+
     try {
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
@@ -59,12 +65,8 @@ export function DonorRequestsList({
 
       setPendentes(pendentesData || []);
       setMinhas(minhasData || []);
-    } catch (error) {
-      toast({
-        title: "Erro ao carregar solicitações",
-        description: getErrorMessage(error, "Não foi possível carregar as solicitações."),
-        variant: "destructive",
-      });
+    } catch (err) {
+      setError(getErrorMessage(err, "Não foi possível carregar as solicitações."));
     } finally {
       setLoading(false);
     }
@@ -74,8 +76,20 @@ export function DonorRequestsList({
     fetchRequests();
   }, [userId]);
 
+  const refresh = () => fetchRequests({ silent: true });
+
   if (loading) {
-    return <div className="text-center py-8 text-muted-foreground">Carregando solicitações...</div>;
+    return <RequestGridSkeleton count={6} columns={3} />;
+  }
+
+  if (error) {
+    return (
+      <ErrorState
+        title="Não foi possível carregar as solicitações"
+        description={error}
+        onRetry={() => fetchRequests()}
+      />
+    );
   }
 
   return (
@@ -91,19 +105,18 @@ export function DonorRequestsList({
 
       <TabsContent value="pendentes" className="space-y-4">
         {pendentes.length === 0 ? (
-          <div className="text-center py-12">
-            <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-muted-foreground">
-              Não há solicitações disponíveis no momento.
-            </p>
-          </div>
+          <EmptyState
+            icon={Inbox}
+            title="Nenhuma solicitação disponível agora"
+            description="Todos os pedidos abertos já foram atendidos. Volte mais tarde para ver novos."
+          />
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {pendentes.map((solicitacao) => (
               <DonorRequestCard
                 key={solicitacao.id}
                 solicitacao={solicitacao}
-                onUpdate={fetchRequests}
+                onUpdate={refresh}
                 showActions={true}
                 canAccept={canAccept}
               />
@@ -114,24 +127,22 @@ export function DonorRequestsList({
 
       <TabsContent value="minhas" className="space-y-4">
         {minhas.length === 0 ? (
-          <div className="text-center py-12">
-            <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-muted-foreground">
-              {isAdmin ? 'Não há doações em andamento.' : 'Você ainda não aceitou nenhuma doação.'}
-            </p>
-            {!isAdmin && (
-              <p className="text-sm text-muted-foreground mt-2">
-                Veja as solicitações disponíveis e comece a ajudar!
-              </p>
-            )}
-          </div>
+          <EmptyState
+            icon={HandHeart}
+            title={isAdmin ? "Nenhuma doação em andamento" : "Você ainda não aceitou nenhuma doação"}
+            description={
+              isAdmin
+                ? undefined
+                : "Na aba Disponíveis você vê os pedidos abertos e escolhe qual atender."
+            }
+          />
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {minhas.map((solicitacao) => (
               <DonorRequestCard
                 key={solicitacao.id}
                 solicitacao={solicitacao}
-                onUpdate={fetchRequests}
+                onUpdate={refresh}
                 showActions={true}
                 isAdmin={isAdmin}
               />

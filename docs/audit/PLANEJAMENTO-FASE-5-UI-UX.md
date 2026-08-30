@@ -293,7 +293,7 @@ DropdownMenu no header; code splitting no Bloco 5.8)
 
 ---
 
-### Bloco 5.3 — Home ✅ código concluído (29/08/2026) · ⚠️ migration pendente de aplicação
+### Bloco 5.3 — Home ✅ concluído (29/08/2026) · migration aplicada no Supabase
 
 #### Estatísticas reais — corrige dado inventado
 
@@ -344,13 +344,13 @@ Servida com `width`/`height` explícitos (elimina CLS), `loading="eager"` e
 > **Nota de copy:** os textos do hero e dos passos foram reescritos para criar hierarquia.
 > É mudança de conteúdo, não só de estilo — revise e ajuste o que não estiver no tom.
 
-#### ⚠️ Ação necessária
+#### Migration
 
-A migration `20260829200000_fase5_estatisticas_publicas.sql` **não foi aplicada**.
-O projeto está ligado a um Supabase remoto e aplicar seria alterar produção.
+`20260829200000_fase5_estatisticas_publicas.sql` foi aplicada manualmente no Supabase
+remoto em 29/08/2026. A seção de números da Home passou a exibir dados reais.
 
-Enquanto não for aplicada, a chamada falha, `isError` assume e a seção de números
-simplesmente não aparece — a Home continua funcionando.
+O caminho de falha continua valendo como rede de segurança: se a RPC ficar
+indisponível, `isError` assume e a seção some em silêncio, sem quebrar a Home.
 
 **Arquivos:** `Index.tsx`, `src/services/stats.ts`, `src/components/common/Reveal.tsx`,
 `src/assets/hero-doacao.webp`, `src/integrations/supabase/types.ts`, migration
@@ -359,21 +359,59 @@ simplesmente não aparece — a Home continua funcionando.
 
 ---
 
-### Bloco 5.4 — Feedback states
+### Bloco 5.4 — Feedback states ✅ concluído (29/08/2026)
 
-1. Consolidar sistema de toast (D3)
-2. Substituir os **4 loaders full-screen** por skeletons que espelham o layout real (corrige C3)
-3. Loading progressivo: shell → header → dados principais → widgets secundários
-4. `ErrorState` com retry nos 15 pontos que hoje só emitem toast (corrige C5)
-5. Corrigir o empty state enganoso de `MinhasSolicitacoes.tsx` L115
-6. Corrigir o erro silencioso de `Doar.tsx` L38
-7. Optimistic UI onde é seguro (bloquear/desbloquear conta, filtros)
+**Toast unificado no Sonner (D3).** `use-toast` virou um adaptador fino sobre a API
+do Sonner, preservando a assinatura `toast({ title, description, variant })` — os ~15
+chamadores não mudaram. Variantes `success` / `warning` / `info` passaram a existir de
+verdade; erros ficam 8s na tela, o resto 4s. `ui/toast.tsx` e `ui/toaster.tsx` foram
+removidos e o `<Toaster />` duplicado saiu do `App.tsx`: havia dois sistemas de
+notificação montados ao mesmo tempo.
+
+**Novo módulo `components/common/skeletons.tsx`.** Cada esqueleto espelha a estrutura
+que substitui — `StatsRowSkeleton`, `RequestCardSkeleton`, `RequestGridSkeleton`
+(2 ou 3 colunas), `BookResultsSkeleton`, `ListRowsSkeleton`, `FormFieldsSkeleton`.
+Todos embrulhados em `role="status"` + rótulo `sr-only`, para que a espera também
+seja audível.
+
+**Os 4 loaders full-screen morreram.** `MinhasSolicitacoes`, `Perfil`, `Admin` e
+`Solicitar` agora renderizam o shell (header, hero, títulos) de imediato e só a
+região de dados carrega — o carregamento progressivo pedido no item 3.
+
+**Erros ganharam saída.** `ErrorState` com retry em `MinhasSolicitacoes`, `Doar`,
+`DonorRequestsList`, `AdminUsersPanel`, `AdminAuditPanel` e na busca de `Solicitar`.
+Nos dois dashboards de métricas a falha degrada para `—` em vez de zeros falsos: são
+resumos secundários e a lista logo abaixo já oferece o retry, não faz sentido dois
+alertas para a mesma queda de rede.
+
+**Dois bugs de estado corrigidos.** `MinhasSolicitacoes` dizia "você ainda não fez
+nenhuma solicitação" quando a consulta falhava — afirmação falsa sobre os dados do
+usuário. `Doar` mandava o erro para o console e caía no ramo "seu cadastro é de
+consumidor", bloqueando doador legítimo por falha de rede.
+
+**Efeito colateral positivo:** `DonorDashboard` fazia `select('*')` só para contar
+linhas, trazendo endereço e dados pessoais do consumidor sem uso. Passou a pedir
+apenas `status` (minimização de dados, LGPD).
+
+Recarregamentos disparados por ação do usuário usam `{ silent: true }`: a lista já
+está na tela e trocá-la por esqueletos seria um retrocesso de percepção.
+
+Também consolidados aqui, por estarem no mesmo caminho de código: `ConsumerDashboard`
+e `DonorDashboard` passaram a usar `StatCard` (fim de duas grades de métrica
+duplicadas), a busca de `Solicitar` virou `<form role="search">` com `<label>`
+(antecipa A1/A2 do Bloco 5.5, evitando reabrir o arquivo), e três `Alert` com
+`border-amber-500` hardcoded passaram ao token `warning`.
+
+**Pendente para 5.5:** optimistic UI em bloquear/desbloquear conta (item 7) — depende
+da revisão de formulários e ficou fora daqui para não misturar mutação com feedback.
+
+**Validação:** `tsc --noEmit` ✓ · `lint` 0 erros (11 warnings pré-existentes) · `build` ✓
 
 ---
 
 ### Bloco 5.5 — Formulários
 
-1. UX-01: `<form onSubmit>` + `onKeyDown` na busca (corrige A1, A2)
+1. ~~UX-01: `<form onSubmit>` na busca (A1, A2)~~ — feito no Bloco 5.4
 2. `Contato.tsx` — `onSubmit` real ou `type="button"` (corrige A3)
 3. Labels e `aria-label` faltantes (corrige A4, A5)
 4. `focus-visible` em `RatingForm` (corrige A8)

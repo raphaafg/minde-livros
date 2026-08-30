@@ -5,8 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Heart, Users, Gift, BookHeart, AlertCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { getErrorMessage } from "@/lib/errors";
+import { ErrorState } from "@/components/common/ErrorState";
+import { ListRowsSkeleton, StatsRowSkeleton } from "@/components/common/skeletons";
 import { DonorDashboard } from "@/components/DonorDashboard";
 import { DonorRequestsList } from "@/components/DonorRequestsList";
 import { useNavigate, Link } from "react-router-dom";
@@ -18,32 +21,40 @@ const Doar = () => {
   const navigate = useNavigate();
   const [isDoador, setIsDoador] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function checkUserType() {
-      if (!user) {
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('tipo_usuario, is_admin')
-          .eq('user_id', user.id)
-          .single();
-
-        // Admin ou doador podem acessar a área do doador
-        setIsDoador(profile?.tipo_usuario === 'doador' || profile?.is_admin === true);
-      } catch (error) {
-        console.error('Erro ao verificar tipo de usuário:', error);
-      } finally {
-        setLoading(false);
-      }
+  const checkUserType = useCallback(async () => {
+    if (!user) {
+      setLoading(false);
+      return;
     }
 
-    checkUserType();
+    setLoading(true);
+    setError(null);
+
+    try {
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('tipo_usuario, is_admin')
+        .eq('user_id', user.id)
+        .single();
+
+      if (profileError) throw profileError;
+
+      // Admin ou doador podem acessar a área do doador
+      setIsDoador(profile?.tipo_usuario === 'doador' || profile?.is_admin === true);
+    } catch (err) {
+      // Antes o erro só ia para o console: a tela caía no ramo "seu cadastro é
+      // de consumidor", que é uma afirmação falsa quando a consulta falhou.
+      setError(getErrorMessage(err, 'Não foi possível verificar seu perfil de doador.'));
+    } finally {
+      setLoading(false);
+    }
   }, [user]);
+
+  useEffect(() => {
+    checkUserType();
+  }, [checkUserType]);
 
   const benefits = [
     {
@@ -112,9 +123,16 @@ const Doar = () => {
 
             {/* Área do Doador */}
             {loading ? (
-              <div className="text-center py-12">
-                <p className="text-muted-foreground">Carregando...</p>
+              <div className="space-y-8">
+                <StatsRowSkeleton />
+                <ListRowsSkeleton count={3} />
               </div>
+            ) : error ? (
+              <ErrorState
+                title="Não foi possível abrir a área do doador"
+                description={error}
+                onRetry={() => checkUserType()}
+              />
             ) : !user ? (
               <Card className="max-w-2xl mx-auto">
                 <CardHeader>
@@ -174,7 +192,7 @@ const Doar = () => {
                 </div>
                 <DonorDashboard userId={user.id} />
                 {!isComplete && (
-                  <Alert className="mb-6 border-amber-500/30 bg-amber-500/5">
+                  <Alert className="mb-6 border-warning/30 bg-warning/5">
                     <AlertCircle className="h-4 w-4" />
                     <AlertTitle>Perfil incompleto (RN04)</AlertTitle>
                     <AlertDescription className="space-y-2">
@@ -204,8 +222,8 @@ const Doar = () => {
               Cada livro doado é uma oportunidade de conhecimento compartilhada.
               Faça parte desta comunidade solidária!
             </p>
-            <Button variant="hero" size="lg">
-              Entrar em Contato
+            <Button variant="hero" size="lg" asChild>
+              <Link to="/contato">Entrar em contato</Link>
             </Button>
           </div>
         </section>

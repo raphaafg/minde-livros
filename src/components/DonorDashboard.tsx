@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { BookHeart, Package, CheckCircle, Clock } from "lucide-react";
+import { StatCard } from "@/components/common/StatCard";
 
 interface DashboardStats {
   totalDoacoes: number;
@@ -18,21 +18,27 @@ export function DonorDashboard({ userId }: { userId: string }) {
     pendentes: 0
   });
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     async function fetchStats() {
       try {
-        // Solicitações que o doador aceitou
-        const { data: doacoes } = await supabase
+        // Só os campos usados na contagem: `select('*')` trazia endereço e
+        // dados pessoais do consumidor sem necessidade.
+        const { data: doacoes, error: doacoesError } = await supabase
           .from('solicitacoes')
-          .select('*')
+          .select('status')
           .eq('doador_id', userId);
 
+        if (doacoesError) throw doacoesError;
+
         // Solicitações pendentes disponíveis
-        const { count: pendentesCount } = await supabase
+        const { count: pendentesCount, error: pendentesError } = await supabase
           .from('solicitacoes')
           .select('*', { count: 'exact', head: true })
           .eq('status', 'pendente');
+
+        if (pendentesError) throw pendentesError;
 
         const minhasDoacoes = doacoes || [];
         const emAndamento = minhasDoacoes.filter(d => 
@@ -48,8 +54,10 @@ export function DonorDashboard({ userId }: { userId: string }) {
           concluidas,
           pendentes: pendentesCount ?? 0
         });
-      } catch (error) {
-        console.error('Erro ao carregar estatísticas:', error);
+      } catch {
+        // Resumo secundário: "—" em vez de zeros falsos. A falha real aparece
+        // na lista de solicitações logo abaixo, que tem retry próprio.
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -59,54 +67,27 @@ export function DonorDashboard({ userId }: { userId: string }) {
   }, [userId]);
 
   const statCards = [
-    {
-      title: "Total de Doações",
-      value: stats.totalDoacoes,
-      icon: BookHeart,
-      color: "text-primary"
-    },
-    {
-      title: "Em Andamento",
-      value: stats.emAndamento,
-      icon: Package,
-      color: "text-secondary"
-    },
-    {
-      title: "Concluídas",
-      value: stats.concluidas,
-      icon: CheckCircle,
-      color: "text-highlight"
-    },
-    {
-      title: "Disponíveis",
-      value: stats.pendentes,
-      icon: Clock,
-      color: "text-muted-foreground"
-    }
-  ];
+    { label: "Total de doações", value: stats.totalDoacoes, icon: BookHeart, tone: "primary" },
+    { label: "Em andamento", value: stats.emAndamento, icon: Package, tone: "secondary" },
+    { label: "Concluídas", value: stats.concluidas, icon: CheckCircle, tone: "success" },
+    { label: "Disponíveis", value: stats.pendentes, icon: Clock, tone: "neutral" },
+  ] as const;
 
-  if (loading) {
-    return <div className="text-center py-8 text-muted-foreground">Carregando...</div>;
-  }
-
+  // Sem ramo de loading separado: `StatCard` troca só o número por um skeleton
+  // do mesmo tamanho, então os rótulos aparecem de imediato e a grade nunca
+  // muda de altura.
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-      {statCards.map((stat, index) => {
-        const IconComponent = stat.icon;
-        return (
-          <Card key={index}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                {stat.title}
-              </CardTitle>
-              <IconComponent className={`h-4 w-4 ${stat.color}`} />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
-            </CardContent>
-          </Card>
-        );
-      })}
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      {statCards.map((stat) => (
+        <StatCard
+          key={stat.label}
+          label={stat.label}
+          value={failed ? "—" : stat.value}
+          icon={stat.icon}
+          tone={stat.tone}
+          isLoading={loading}
+        />
+      ))}
     </div>
   );
 }

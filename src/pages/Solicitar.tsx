@@ -4,7 +4,10 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, AlertCircle, Clock, Search, Loader2 } from "lucide-react";
+import { BookOpen, AlertCircle, Clock, Search } from "lucide-react";
+import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
+import { BookResultsSkeleton, FormFieldsSkeleton } from "@/components/common/skeletons";
 import { useGoogleBooks, type BookSearchResult } from "@/hooks/useGoogleBooks";
 import { BookSearchCard } from "@/components/BookSearchCard";
 import { BookRequestModal } from "@/components/BookRequestModal";
@@ -30,15 +33,10 @@ const Solicitar = () => {
     }
   }, [user, authLoading, navigate]);
 
-  const handleSearch = () => {
+  const handleSearch = (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (searchQuery.trim()) {
       searchBooks(searchQuery);
-    }
-  };
-
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleSearch();
     }
   };
 
@@ -57,17 +55,11 @@ const Solicitar = () => {
     setSearchQuery("");
   };
 
-  if (authLoading || profileLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin" />
-      </div>
-    );
-  }
-
-  if (!user) {
+  if (!authLoading && !user) {
     return null;
   }
+
+  const isPageLoading = authLoading || profileLoading;
 
   return (
     <div className="min-h-screen bg-background">
@@ -89,8 +81,8 @@ const Solicitar = () => {
         <section className="py-20">
           <div className="container mx-auto px-4 max-w-4xl">
             
-            {!isComplete && (
-              <Alert className="mb-8 border-amber-500/30 bg-amber-500/5">
+            {!isPageLoading && !isComplete && (
+              <Alert className="mb-8 border-warning/30 bg-warning/5">
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>Perfil incompleto (RN04)</AlertTitle>
                 <AlertDescription className="space-y-2">
@@ -141,32 +133,47 @@ const Solicitar = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Search Input */}
-                <div className="flex gap-2">
+                {isPageLoading ? (
+                  <FormFieldsSkeleton count={1} />
+                ) : (
+                  <>
+                {/* Search Input — form real: Enter submete e leitores de tela
+                    anunciam o campo como busca */}
+                <form role="search" onSubmit={handleSearch} className="flex gap-2">
+                  <label htmlFor="busca-livro" className="sr-only">
+                    Buscar livro por título, autor ou ISBN
+                  </label>
                   <Input
+                    id="busca-livro"
+                    type="search"
                     placeholder="Digite o título, autor ou ISBN do livro..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    onKeyPress={handleKeyPress}
                   />
-                  <Button onClick={handleSearch} disabled={loading || !searchQuery.trim() || !isComplete}>
-                    {loading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Search className="w-4 h-4" />
-                    )}
+                  <Button
+                    type="submit"
+                    aria-label="Buscar"
+                    isLoading={loading}
+                    disabled={!searchQuery.trim() || !isComplete}
+                  >
+                    <Search className="w-4 h-4" aria-hidden="true" />
                   </Button>
-                </div>
+                </form>
 
-                {/* Error Display */}
                 {error && (
-                  <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
-                    <p className="text-sm text-destructive">{error}</p>
-                  </div>
+                  <ErrorState
+                    title="A busca não retornou resultados"
+                    description={error}
+                    onRetry={() => handleSearch()}
+                    isRetrying={loading}
+                    className="py-8"
+                  />
                 )}
 
+                {loading && <BookResultsSkeleton />}
+
                 {/* Search Results */}
-                {books.length > 0 && (
+                {!loading && books.length > 0 && (
                   <div>
                     <h3 className="font-semibold mb-4">Resultados da busca ({books.length})</h3>
                     <div className="grid gap-4 md:grid-cols-2">
@@ -181,30 +188,23 @@ const Solicitar = () => {
                   </div>
                 )}
 
-                {/* No Results */}
                 {!loading && searchQuery && books.length === 0 && !error && (
-                  <div className="text-center py-8">
-                    <BookOpen className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
-                    <p className="text-muted-foreground">
-                      Nenhum livro encontrado para "{searchQuery}". Tente uma busca diferente.
-                    </p>
-                  </div>
+                  <EmptyState
+                    icon={BookOpen}
+                    title={`Nenhum resultado para "${searchQuery}"`}
+                    description="Revise a grafia ou tente pelo ISBN — a busca usa o catálogo do Google Books."
+                    className="py-8"
+                  />
                 )}
 
-                {/* Initial State */}
-                {!searchQuery && books.length === 0 && (
-                  <div className="text-center py-12">
-                    <Search className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-                    <h3 className="text-xl font-semibold mb-2">Encontre seu livro</h3>
-                    <p className="text-muted-foreground mb-6">
-                      Use a busca acima para encontrar o livro que você precisa
-                    </p>
-                    <div className="space-y-2 text-sm text-muted-foreground">
-                      <p>• Busque por título, autor ou ISBN</p>
-                      <p>• Visualize informações detalhadas</p>
-                      <p>• Solicite com uma justificativa</p>
-                    </div>
-                  </div>
+                {!loading && !searchQuery && books.length === 0 && (
+                  <EmptyState
+                    icon={Search}
+                    title="Encontre seu livro"
+                    description="Busque por título, autor ou ISBN. Você verá os detalhes antes de solicitar."
+                  />
+                )}
+                  </>
                 )}
               </CardContent>
             </Card>

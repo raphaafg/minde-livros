@@ -22,7 +22,10 @@ import {
   fetchUsuariosAdmin,
   type UsuarioAdmin,
 } from "@/services/admin";
-import { Ban, CheckCircle, Loader2, Search, UserX } from "lucide-react";
+import { Ban, CheckCircle, Search, UserX } from "lucide-react";
+import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
+import { ListRowsSkeleton } from "@/components/common/skeletons";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -36,26 +39,24 @@ export function AdminUsersPanel() {
   const [busca, setBusca] = useState("");
   const [buscaInput, setBuscaInput] = useState("");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [bloquearTarget, setBloquearTarget] = useState<UsuarioAdmin | null>(null);
   const [motivo, setMotivo] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const result = await fetchUsuariosAdmin(offset, PAGE_SIZE, busca || undefined);
       setUsuarios(result.usuarios);
       setTotal(result.total);
-    } catch (error) {
-      toast({
-        title: "Erro ao carregar usuários",
-        description: getErrorMessage(error, "Não foi possível listar usuários."),
-        variant: "destructive",
-      });
+    } catch (err) {
+      setError(getErrorMessage(err, "Não foi possível listar os usuários."));
     } finally {
       setLoading(false);
     }
-  }, [offset, busca, toast]);
+  }, [offset, busca]);
 
   useEffect(() => {
     load();
@@ -106,35 +107,41 @@ export function AdminUsersPanel() {
     }
   };
 
-  if (loading && usuarios.length === 0) {
-    return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-4">
-      <form onSubmit={handleBusca} className="flex gap-2 max-w-md">
+      <form role="search" onSubmit={handleBusca} className="flex gap-2 max-w-md">
         <div className="flex-1">
           <Label htmlFor="busca-usuarios" className="sr-only">
             Buscar usuários
           </Label>
           <Input
             id="busca-usuarios"
+            type="search"
             placeholder="Buscar por nome ou e-mail..."
             value={buscaInput}
             onChange={(e) => setBuscaInput(e.target.value)}
           />
         </div>
-        <Button type="submit" variant="secondary">
-          <Search className="h-4 w-4" />
+        <Button type="submit" variant="secondary" aria-label="Buscar usuários" isLoading={loading}>
+          <Search className="h-4 w-4" aria-hidden="true" />
         </Button>
       </form>
 
-      {usuarios.length === 0 ? (
-        <p className="text-muted-foreground text-center py-8">Nenhum usuário encontrado.</p>
+      {loading && usuarios.length === 0 ? (
+        <ListRowsSkeleton count={5} />
+      ) : error ? (
+        <ErrorState
+          title="Não foi possível carregar os usuários"
+          description={error}
+          onRetry={load}
+          isRetrying={loading}
+        />
+      ) : usuarios.length === 0 ? (
+        <EmptyState
+          icon={UserX}
+          title={busca ? `Nenhum usuário para "${busca}"` : "Nenhum usuário cadastrado"}
+          description={busca ? "Revise o termo buscado ou limpe o filtro." : undefined}
+        />
       ) : (
         <div className="space-y-3">
           {usuarios.map((u) => (

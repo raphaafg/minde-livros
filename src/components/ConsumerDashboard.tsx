@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { BookOpen, Clock, Package, CheckCircle } from "lucide-react";
+import { StatCard } from "@/components/common/StatCard";
 
 interface ConsumerStats {
   total: number;
@@ -18,14 +18,17 @@ export function ConsumerDashboard({ userId }: { userId: string }) {
     entregues: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     async function fetchStats() {
       try {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from("solicitacoes")
           .select("status")
           .eq("consumidor_id", userId);
+
+        if (error) throw error;
 
         const rows = data ?? [];
         setStats({
@@ -36,6 +39,11 @@ export function ConsumerDashboard({ userId }: { userId: string }) {
           ).length,
           entregues: rows.filter((r) => r.status === "entregue").length,
         });
+      } catch {
+        // O resumo é secundário: a lista de solicitações abaixo é a informação
+        // principal e tem tratamento próprio de erro. Mostrar "—" evita exibir
+        // zeros falsos e evita um segundo alerta para a mesma falha de rede.
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -43,33 +51,25 @@ export function ConsumerDashboard({ userId }: { userId: string }) {
     fetchStats();
   }, [userId]);
 
-  if (loading) {
-    return <div className="text-center py-4 text-muted-foreground">Carregando resumo...</div>;
-  }
-
   const cards = [
-    { title: "Total", value: stats.total, icon: BookOpen, color: "text-primary" },
-    { title: "Pendentes", value: stats.pendentes, icon: Clock, color: "text-warning" },
-    { title: "Em andamento", value: stats.emAndamento, icon: Package, color: "text-secondary" },
-    { title: "Entregues", value: stats.entregues, icon: CheckCircle, color: "text-success" },
-  ];
+    { label: "Total", value: stats.total, icon: BookOpen, tone: "primary" },
+    { label: "Pendentes", value: stats.pendentes, icon: Clock, tone: "warning" },
+    { label: "Em andamento", value: stats.emAndamento, icon: Package, tone: "secondary" },
+    { label: "Entregues", value: stats.entregues, icon: CheckCircle, tone: "success" },
+  ] as const;
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-      {cards.map((stat) => {
-        const Icon = stat.icon;
-        return (
-          <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-              <Icon className={`h-4 w-4 ${stat.color}`} />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
-            </CardContent>
-          </Card>
-        );
-      })}
+      {cards.map((stat) => (
+        <StatCard
+          key={stat.label}
+          label={stat.label}
+          value={failed ? "—" : stat.value}
+          icon={stat.icon}
+          tone={stat.tone}
+          isLoading={loading}
+        />
+      ))}
     </div>
   );
 }

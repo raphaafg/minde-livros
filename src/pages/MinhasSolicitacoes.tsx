@@ -8,21 +8,31 @@ import { ConsumerDashboard } from "@/components/ConsumerDashboard";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
-import { BookOpen, AlertCircle, Loader2 } from "lucide-react";
+import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
+import { RequestGridSkeleton, StatsRowSkeleton } from "@/components/common/skeletons";
+import { BookOpen } from "lucide-react";
 import type { Solicitacao } from "@/services/solicitacoes";
 
 const MinhasSolicitacoes = () => {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const { toast } = useToast();
   const [solicitacoes, setSolicitacoes] = useState<Solicitacao[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [isConsumidor, setIsConsumidor] = useState(false);
 
-  const fetchSolicitacoes = async () => {
+  /**
+   * `silent` evita que uma atualização disparada por ação do usuário (aceitar,
+   * confirmar recebimento) troque a lista inteira por esqueletos — o conteúdo
+   * já está na tela e piscar seria um retrocesso de percepção.
+   */
+  const fetchSolicitacoes = async ({ silent = false }: { silent?: boolean } = {}) => {
     if (!user) return;
+
+    if (!silent) setLoading(true);
+    setError(null);
 
     try {
       const { data: profile, error: profileError } = await supabase
@@ -50,12 +60,8 @@ const MinhasSolicitacoes = () => {
 
       if (error) throw error;
       setSolicitacoes(data ?? []);
-    } catch (error) {
-      toast({
-        title: "Erro ao carregar",
-        description: getErrorMessage(error, "Não foi possível carregar suas solicitações."),
-        variant: "destructive",
-      });
+    } catch (err) {
+      setError(getErrorMessage(err, "Não foi possível carregar suas solicitações."));
     } finally {
       setLoading(false);
     }
@@ -71,15 +77,9 @@ const MinhasSolicitacoes = () => {
     }
   }, [user, authLoading, navigate]);
 
-  if (authLoading || (user && loading)) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin" />
-      </div>
-    );
-  }
+  if (!authLoading && !user) return null;
 
-  if (!user) return null;
+  const isLoading = authLoading || loading;
 
   return (
     <div className="min-h-screen bg-background">
@@ -98,7 +98,18 @@ const MinhasSolicitacoes = () => {
 
         <section className="py-20">
           <div className="container mx-auto px-4 max-w-5xl">
-            {!isConsumidor ? (
+            {isLoading ? (
+              <>
+                <StatsRowSkeleton className="mb-8" />
+                <RequestGridSkeleton />
+              </>
+            ) : error ? (
+              <ErrorState
+                title="Não foi possível carregar suas solicitações"
+                description={error}
+                onRetry={() => fetchSolicitacoes()}
+              />
+            ) : !isConsumidor ? (
               <Card className="max-w-2xl mx-auto">
                 <CardHeader>
                   <CardTitle className="text-center">Área do consumidor</CardTitle>
@@ -113,24 +124,25 @@ const MinhasSolicitacoes = () => {
                 </CardContent>
               </Card>
             ) : solicitacoes.length === 0 ? (
-              <div className="text-center py-12">
-                <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-muted-foreground mb-6">
-                  Você ainda não fez nenhuma solicitação.
-                </p>
-                <Button variant="hero" onClick={() => navigate("/solicitar")}>
-                  Solicitar um livro
-                </Button>
-              </div>
+              <EmptyState
+                icon={BookOpen}
+                title="Você ainda não solicitou nenhum livro"
+                description="Busque o título que precisa e conte por que ele é importante para você. Um doador pode atender ao seu pedido."
+                action={
+                  <Button variant="hero" onClick={() => navigate("/solicitar")}>
+                    Solicitar um livro
+                  </Button>
+                }
+              />
             ) : (
               <>
-                <ConsumerDashboard userId={user.id} />
+                <ConsumerDashboard userId={user!.id} />
                 <div className="grid md:grid-cols-2 gap-4">
                   {solicitacoes.map((solicitacao) => (
                     <ConsumerRequestCard
                       key={solicitacao.id}
                       solicitacao={solicitacao}
-                      onUpdate={fetchSolicitacoes}
+                      onUpdate={() => fetchSolicitacoes({ silent: true })}
                     />
                   ))}
                 </div>

@@ -24,7 +24,8 @@ import { ESTADOS_BR, isEnderecoValidado, normalizeCep, parseEndereco } from "@/t
 import { lookupCep } from "@/services/viacep";
 import { getErrorMessage } from "@/lib/errors";
 import { toast } from "@/hooks/use-toast";
-import { User, MapPin, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { User, MapPin, AlertCircle, CheckCircle2 } from "lucide-react";
+import { FormFieldsSkeleton } from "@/components/common/skeletons";
 
 const Perfil = () => {
   const navigate = useNavigate();
@@ -137,15 +138,9 @@ const Perfil = () => {
     }
   };
 
-  if (authLoading || loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
+  if (!authLoading && !user) return null;
 
-  if (!user) return null;
+  const isLoading = authLoading || loading;
 
   return (
     <div className="min-h-screen bg-background">
@@ -160,8 +155,22 @@ const Perfil = () => {
             </p>
           </div>
 
-          {!isComplete && (
-            <Alert className="mb-6 border-amber-500/30 bg-amber-500/5">
+          {isLoading && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MapPin className="h-5 w-5" />
+                  Dados pessoais e entrega
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <FormFieldsSkeleton count={6} />
+              </CardContent>
+            </Card>
+          )}
+
+          {!isLoading && !isComplete && (
+            <Alert className="mb-6 border-warning/30 bg-warning/5">
               <AlertCircle className="h-4 w-4" />
               <AlertTitle>Perfil incompleto</AlertTitle>
               <AlertDescription>
@@ -170,7 +179,7 @@ const Perfil = () => {
             </Alert>
           )}
 
-          {isComplete && (
+          {!isLoading && isComplete && (
             <Alert className="mb-6 border-success/30 bg-success/5">
               <CheckCircle2 className="h-4 w-4 text-success" />
               <AlertTitle>Perfil completo</AlertTitle>
@@ -180,6 +189,7 @@ const Perfil = () => {
             </Alert>
           )}
 
+          {!isLoading && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -330,6 +340,7 @@ const Perfil = () => {
               </form>
             </CardContent>
           </Card>
+          )}
         </div>
       </div>
       <Footer />
