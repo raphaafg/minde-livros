@@ -26,7 +26,7 @@ const Header = () => {
   const { user, signOut } = useAuth();
   const { profile, isAdmin } = useProfile(user?.id);
 
-  const menuItems = navItemsForRole(profile?.tipo_usuario, Boolean(user));
+  const menuItems = navItemsForRole(profile?.tipo_usuario, Boolean(user), isAdmin);
   const isActive = (href: string) => location.pathname === href;
   const accountName = user?.email?.split("@")[0] ?? "";
 
@@ -75,8 +75,14 @@ const Header = () => {
               key={item.href}
               to={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={navLinkClass(item.href)}
+              className={cn(
+                navLinkClass(item.href),
+                item.href === "/admin" && "inline-flex items-center gap-1.5",
+              )}
             >
+              {item.href === "/admin" && (
+                <Shield className="size-3.5" aria-hidden="true" />
+              )}
               {item.label}
             </Link>
           ))}
@@ -151,8 +157,12 @@ const Header = () => {
                       isActive(item.href)
                         ? "bg-accent font-medium text-foreground"
                         : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                      item.href === "/admin" && "flex items-center gap-2",
                     )}
                   >
+                    {item.href === "/admin" && (
+                      <Shield className="size-4" aria-hidden="true" />
+                    )}
                     {item.label}
                   </Link>
                 ))}

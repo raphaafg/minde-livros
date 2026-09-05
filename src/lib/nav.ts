@@ -10,6 +10,7 @@ const CONTATO: NavItem = { label: "Contato", href: "/contato" };
 export const SOLICITAR: NavItem = { label: "Solicitar Livro", href: "/solicitar" };
 export const MINHAS: NavItem = { label: "Minhas Solicitações", href: "/minhas-solicitacoes" };
 export const DOAR: NavItem = { label: "Doar Livro", href: "/doar" };
+export const ADMIN: NavItem = { label: "Administração", href: "/admin" };
 
 /**
  * Uma conta, um papel.
@@ -21,27 +22,30 @@ export const DOAR: NavItem = { label: "Doar Livro", href: "/doar" };
 export function navItemsForRole(
   tipoUsuario: string | null | undefined,
   isLoggedIn: boolean,
+  isAdmin = false,
 ): NavItem[] {
   const start = [HOME, COMO_FUNCIONA];
   const end = [CONTATO];
+  const adminItems = isAdmin ? [ADMIN] : [];
 
   if (!isLoggedIn) {
     return [...start, SOLICITAR, DOAR, ...end];
   }
   if (tipoUsuario === "consumidor") {
-    return [...start, SOLICITAR, MINHAS, ...end];
+    return [...start, SOLICITAR, MINHAS, ...adminItems, ...end];
   }
   if (tipoUsuario === "doador") {
-    return [...start, DOAR, ...end];
+    return [...start, DOAR, ...adminItems, ...end];
   }
-  return [...start, ...end];
+  return [...start, ...adminItems, ...end];
 }
 
 export function footerLinksForRole(
   tipoUsuario: string | null | undefined,
   isLoggedIn: boolean,
+  isAdmin = false,
 ): NavItem[] {
-  return navItemsForRole(tipoUsuario, isLoggedIn).filter((item) => item.href !== "/");
+  return navItemsForRole(tipoUsuario, isLoggedIn, isAdmin).filter((item) => item.href !== "/");
 }
 
 export interface HeroCta {

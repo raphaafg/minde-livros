@@ -12,8 +12,8 @@ const socialLinks = [
 
 const Footer = () => {
   const { user } = useAuth();
-  const { profile } = useProfile(user?.id);
-  const quickLinks = footerLinksForRole(profile?.tipo_usuario, Boolean(user));
+  const { profile, isAdmin } = useProfile(user?.id);
+  const quickLinks = footerLinksForRole(profile?.tipo_usuario, Boolean(user), isAdmin);
   return (
     <footer className="border-t bg-muted/40">
       <div className="container mx-auto py-14">
