@@ -134,7 +134,7 @@ const Contato = () => {
               <div className="space-y-8">
                 <div>
                   <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                    Outras formas de contato
+                    Fale com a gente por e-mail
                   </h2>
                   <ul className="mt-6 space-y-6">
                     {contactMethods.map((method) => {
