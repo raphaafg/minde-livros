@@ -30,12 +30,10 @@ const SheetOverlay = React.forwardRef<
 ));
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
+// cva aceita apenas (base, config) — classes extras devem ir na string base,
+// senão as variants são ignoradas e o painel perde o posicionamento (bug do menu mobile).
 const sheetVariants = cva(
-  // Antes: 500ms para abrir e 300ms para fechar — lento o bastante para
-  // parecer travado. Agora segue os tokens, com saída mais curta que a entrada.
-  "fixed z-modal gap-4 bg-background p-6 shadow-xl",
-  "data-[state=open]:animate-in data-[state=open]:duration-slow data-[state=open]:ease-enter",
-  "data-[state=closed]:animate-out data-[state=closed]:duration-medium data-[state=closed]:ease-exit",
+  "fixed z-modal gap-4 bg-background p-6 shadow-xl data-[state=open]:animate-in data-[state=open]:duration-slow data-[state=open]:ease-enter data-[state=closed]:animate-out data-[state=closed]:duration-medium data-[state=closed]:ease-exit",
   {
     variants: {
       side: {

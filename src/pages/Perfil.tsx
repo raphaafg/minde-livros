@@ -125,7 +125,9 @@ const Perfil = () => {
       return;
     }
     try {
-      await updateProfile(user.id, values, { enderecoValidadoViaCep: true });
+      await updateProfile(user.id, values as Parameters<typeof updateProfile>[1], {
+        enderecoValidadoViaCep: true,
+      });
       await reload();
       toast({
         title: "Perfil salvo!",

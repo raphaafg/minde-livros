@@ -31,7 +31,7 @@ export function validateEnvio(
   meioEnvio: MeioEnvio,
   codigoRaw: string,
   observacaoRaw: string
-): { valid: true; codigo: string | null; observacao: string | null } | { valid: false; message: string } {
+): { valid: boolean; codigo?: string | null; observacao?: string | null; message?: string } {
   const observacao = observacaoRaw.trim() || null;
 
   if (meioEnvio === "entrega_direta") {
@@ -79,7 +79,7 @@ export function validateEnvio(
 /** @deprecated Use validateEnvio */
 export function validateTrackingCode(raw: string): { valid: true; normalized: string } | { valid: false; message: string } {
   const result = validateEnvio("transportadora", raw, "");
-  if (!result.valid) return result;
+  if (!result.valid) return { valid: false, message: result.message ?? "Código inválido" };
   return { valid: true, normalized: result.codigo! };
 }
 

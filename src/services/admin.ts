@@ -42,7 +42,7 @@ export async function fetchUsuariosAdmin(
     p_busca: busca?.trim() || null,
   });
   if (error) throw error;
-  const parsed = data as { total: number; usuarios: UsuarioAdmin[] };
+  const parsed = data as unknown as { total: number; usuarios: UsuarioAdmin[] };
   return { total: parsed.total, usuarios: parsed.usuarios ?? [] };
 }
 
@@ -57,7 +57,7 @@ export async function fetchAuditoriaAdmin(
     p_evento: evento?.trim() || null,
   });
   if (error) throw error;
-  const parsed = data as { total: number; eventos: AuditEntry[] };
+  const parsed = data as unknown as { total: number; eventos: AuditEntry[] };
   return { total: parsed.total, eventos: parsed.eventos ?? [] };
 }
 

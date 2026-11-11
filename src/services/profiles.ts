@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
+import type { Json, Tables } from "@/integrations/supabase/types";
 import type { Endereco } from "@/types/perfil";
 import { normalizeCep } from "@/types/perfil";
 
@@ -42,7 +42,7 @@ export async function updateProfile(
     .update({
       nome_completo: payload.nome_completo.trim(),
       telefone: payload.telefone.trim(),
-      endereco,
+      endereco: endereco as unknown as Json,
     })
     .eq("user_id", userId)
     .select("*")
@@ -63,5 +63,5 @@ export interface AdminStats {
 export async function fetchAdminStats(): Promise<AdminStats> {
   const { data, error } = await supabase.rpc("obter_estatisticas_admin");
   if (error) throw error;
-  return data as AdminStats;
+  return data as unknown as AdminStats;
 }
