@@ -55,7 +55,7 @@ export async function obterDadosEntrega(id: string): Promise<DadosEntrega | null
   });
 
   if (error) throw error;
-  return data as DadosEntrega | null;
+  return data as unknown as DadosEntrega | null;
 }
 
 /** RN06: consumidor pode cancelar aceita após 15 dias sem movimentação */
