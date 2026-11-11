@@ -31,7 +31,7 @@ export function validateEnvio(
   meioEnvio: MeioEnvio,
   codigoRaw: string,
   observacaoRaw: string
-): { valid: boolean; codigo: string | null; observacao: string | null; message?: string } {
+): { valid: boolean; codigo?: string | null; observacao?: string | null; message?: string } {
   const observacao = observacaoRaw.trim() || null;
 
   if (meioEnvio === "entrega_direta") {
