@@ -8,9 +8,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { FieldMessage } from "@/components/common/FieldMessage";
 import { PageHeader } from "@/components/common/PageHeader";
-import { Mail, MessageCircle, Instagram } from "lucide-react";
+import { Mail } from "lucide-react";
 
-const CONTACT_EMAIL = "contato@mindelivros.com.br";
+const CONTACT_EMAIL = "contato.mindelivros@gmail.com";
 
 interface ContatoErrors {
   name?: string;
@@ -33,20 +33,6 @@ function validateContato(form: HTMLFormElement): ContatoErrors {
 }
 
 const contactMethods = [
-  {
-    icon: MessageCircle,
-    title: "WhatsApp",
-    description: "Fale conosco pelo WhatsApp",
-    contact: "+55 (11) 99999-9999",
-    link: "https://wa.me/5511999999999",
-  },
-  {
-    icon: Instagram,
-    title: "Instagram",
-    description: "Siga-nos no Instagram",
-    contact: "@mindelivros",
-    link: "https://instagram.com/mindelivros",
-  },
   {
     icon: Mail,
     title: "E-mail",

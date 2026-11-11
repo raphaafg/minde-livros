@@ -1,14 +1,7 @@
 import { Link } from "react-router-dom";
-import { Mail, MessageCircle, Instagram } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { footerLinksForRole } from "@/lib/nav";
-
-const socialLinks = [
-  { label: "WhatsApp", href: "https://wa.me/5511999999999", icon: MessageCircle },
-  { label: "Instagram", href: "https://instagram.com/mindelivros", icon: Instagram },
-  { label: "E-mail", href: "mailto:contato@mindelivros.com.br", icon: Mail },
-];
 
 const Footer = () => {
   const { user } = useAuth();
@@ -50,28 +43,11 @@ const Footer = () => {
           <div className="space-y-3">
             <h2 className="text-sm font-medium text-foreground">Contato</h2>
             <a
-              href="mailto:contato@mindelivros.com.br"
+              href="mailto:contato.mindelivros@gmail.com"
               className="block text-sm text-muted-foreground transition-colors duration-fast hover:text-foreground"
             >
-              contato@mindelivros.com.br
+              contato.mindelivros@gmail.com
             </a>
-            <div className="flex gap-1 pt-1">
-              {socialLinks.map((social) => {
-                const IconComponent = social.icon;
-                return (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={social.label}
-                    className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast hover:bg-accent hover:text-foreground"
-                  >
-                    <IconComponent className="size-5" aria-hidden="true" />
-                  </a>
-                );
-              })}
-            </div>
           </div>
         </div>
 
