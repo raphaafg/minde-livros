@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_log: {
+        Row: {
+          alvo_id: string
+          alvo_tipo: string
+          ator_id: string | null
+          created_at: string
+          evento: string
+          id: string
+          payload: Json | null
+        }
+        Insert: {
+          alvo_id: string
+          alvo_tipo: string
+          ator_id?: string | null
+          created_at?: string
+          evento: string
+          id?: string
+          payload?: Json | null
+        }
+        Update: {
+          alvo_id?: string
+          alvo_tipo?: string
+          ator_id?: string | null
+          created_at?: string
+          evento?: string
+          id?: string
+          payload?: Json | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -65,42 +95,12 @@ export type Database = {
         }
         Relationships: []
       }
-      audit_log: {
-        Row: {
-          alvo_id: string
-          alvo_tipo: string
-          ator_id: string | null
-          created_at: string
-          evento: string
-          id: string
-          payload: Json | null
-        }
-        Insert: {
-          alvo_id: string
-          alvo_tipo: string
-          ator_id?: string | null
-          created_at?: string
-          evento: string
-          id?: string
-          payload?: Json | null
-        }
-        Update: {
-          alvo_id?: string
-          alvo_tipo?: string
-          ator_id?: string | null
-          created_at?: string
-          evento?: string
-          id?: string
-          payload?: Json | null
-        }
-        Relationships: []
-      }
       solicitacoes: {
         Row: {
           avaliacao_consumidor: number | null
           avaliacao_doador: number | null
-          codigo_rastreio: string | null
           cancelamento_motivo: string | null
+          codigo_rastreio: string | null
           comentario_consumidor: string | null
           comentario_doador: string | null
           consumidor_id: string
@@ -146,7 +146,7 @@ export type Database = {
           livro_capa_url?: string | null
           livro_editora?: string | null
           livro_isbn?: string | null
-          livro_titulo: string
+          livro_titulo?: string
           meio_envio?: string | null
           observacao_envio?: string | null
           status?: string
@@ -192,8 +192,8 @@ export type Database = {
         Returns: {
           avaliacao_consumidor: number | null
           avaliacao_doador: number | null
-          codigo_rastreio: string | null
           cancelamento_motivo: string | null
+          codigo_rastreio: string | null
           comentario_consumidor: string | null
           comentario_doador: string | null
           consumidor_id: string
@@ -217,197 +217,11 @@ export type Database = {
           status: string
           updated_at: string
         }
-      }
-      cancelar_solicitacao: {
-        Args: { p_motivo?: string | null; p_solicitacao_id: string }
-        Returns: {
-          avaliacao_consumidor: number | null
-          avaliacao_doador: number | null
-          codigo_rastreio: string | null
-          cancelamento_motivo: string | null
-          comentario_consumidor: string | null
-          comentario_doador: string | null
-          consumidor_id: string
-          created_at: string
-          data_aceite: string | null
-          data_compra: string | null
-          data_entrega: string | null
-          data_envio: string | null
-          doador_id: string | null
-          google_books_id: string
-          id: string
-          justificativa: string
-          livro_ano_publicacao: number | null
-          livro_autor: string | null
-          livro_capa_url: string | null
-          livro_editora: string | null
-          livro_isbn: string | null
-          livro_titulo: string
-          meio_envio: string | null
-          observacao_envio: string | null
-          status: string
-          updated_at: string
-        }
-      }
-      is_admin: {
-        Args: { p_user_id: string }
-        Returns: boolean
-      }
-      is_consumidor: {
-        Args: { p_user_id: string }
-        Returns: boolean
-      }
-      is_doador: {
-        Args: { p_user_id: string }
-        Returns: boolean
-      }
-      obter_estatisticas_admin: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
-      obter_estatisticas_publicas: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
-      perfil_completo: {
-        Args: { p_user_id: string }
-        Returns: boolean
-      }
-      confirmar_recebimento: {
-        Args: { p_solicitacao_id: string }
-        Returns: {
-          avaliacao_consumidor: number | null
-          avaliacao_doador: number | null
-          codigo_rastreio: string | null
-          cancelamento_motivo: string | null
-          comentario_consumidor: string | null
-          comentario_doador: string | null
-          consumidor_id: string
-          created_at: string
-          data_aceite: string | null
-          data_compra: string | null
-          data_entrega: string | null
-          data_envio: string | null
-          doador_id: string | null
-          google_books_id: string
-          id: string
-          justificativa: string
-          livro_ano_publicacao: number | null
-          livro_autor: string | null
-          livro_capa_url: string | null
-          livro_editora: string | null
-          livro_isbn: string | null
-          livro_titulo: string
-          meio_envio: string | null
-          observacao_envio: string | null
-          status: string
-          updated_at: string
-        }
-      }
-      obter_dados_entrega: {
-        Args: { p_solicitacao_id: string }
-        Returns: Json
-      }
-      registrar_avaliacao: {
-        Args: {
-          p_solicitacao_id: string
-          p_nota: number
-          p_comentario?: string | null
-        }
-        Returns: {
-          avaliacao_consumidor: number | null
-          avaliacao_doador: number | null
-          codigo_rastreio: string | null
-          cancelamento_motivo: string | null
-          comentario_consumidor: string | null
-          comentario_doador: string | null
-          consumidor_id: string
-          created_at: string
-          data_aceite: string | null
-          data_compra: string | null
-          data_entrega: string | null
-          data_envio: string | null
-          doador_id: string | null
-          google_books_id: string
-          id: string
-          justificativa: string
-          livro_ano_publicacao: number | null
-          livro_autor: string | null
-          livro_capa_url: string | null
-          livro_editora: string | null
-          livro_isbn: string | null
-          livro_titulo: string
-          meio_envio: string | null
-          observacao_envio: string | null
-          status: string
-          updated_at: string
-        }
-      }
-      registrar_compra: {
-        Args: { p_solicitacao_id: string }
-        Returns: {
-          avaliacao_consumidor: number | null
-          avaliacao_doador: number | null
-          codigo_rastreio: string | null
-          cancelamento_motivo: string | null
-          comentario_consumidor: string | null
-          comentario_doador: string | null
-          consumidor_id: string
-          created_at: string
-          data_aceite: string | null
-          data_compra: string | null
-          data_entrega: string | null
-          data_envio: string | null
-          doador_id: string | null
-          google_books_id: string
-          id: string
-          justificativa: string
-          livro_ano_publicacao: number | null
-          livro_autor: string | null
-          livro_capa_url: string | null
-          livro_editora: string | null
-          livro_isbn: string | null
-          livro_titulo: string
-          meio_envio: string | null
-          observacao_envio: string | null
-          status: string
-          updated_at: string
-        }
-      }
-      registrar_envio: {
-        Args: {
-          p_solicitacao_id: string
-          p_meio_envio: string
-          p_codigo_rastreio?: string | null
-          p_observacao_envio?: string | null
-        }
-        Returns: {
-          avaliacao_consumidor: number | null
-          avaliacao_doador: number | null
-          codigo_rastreio: string | null
-          cancelamento_motivo: string | null
-          comentario_consumidor: string | null
-          comentario_doador: string | null
-          consumidor_id: string
-          created_at: string
-          data_aceite: string | null
-          data_compra: string | null
-          data_entrega: string | null
-          data_envio: string | null
-          doador_id: string | null
-          google_books_id: string
-          id: string
-          justificativa: string
-          livro_ano_publicacao: number | null
-          livro_autor: string | null
-          livro_capa_url: string | null
-          livro_editora: string | null
-          livro_isbn: string | null
-          livro_titulo: string
-          meio_envio: string | null
-          observacao_envio: string | null
-          status: string
-          updated_at: string
+        SetofOptions: {
+          from: "*"
+          to: "solicitacoes"
+          isOneToOne: true
+          isSetofReturn: false
         }
       }
       bloquear_conta_admin: {
@@ -428,7 +242,88 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
+      cancelar_solicitacao: {
+        Args: { p_motivo?: string; p_solicitacao_id: string }
+        Returns: {
+          avaliacao_consumidor: number | null
+          avaliacao_doador: number | null
+          cancelamento_motivo: string | null
+          codigo_rastreio: string | null
+          comentario_consumidor: string | null
+          comentario_doador: string | null
+          consumidor_id: string
+          created_at: string
+          data_aceite: string | null
+          data_compra: string | null
+          data_entrega: string | null
+          data_envio: string | null
+          doador_id: string | null
+          google_books_id: string
+          id: string
+          justificativa: string
+          livro_ano_publicacao: number | null
+          livro_autor: string | null
+          livro_capa_url: string | null
+          livro_editora: string | null
+          livro_isbn: string | null
+          livro_titulo: string
+          meio_envio: string | null
+          observacao_envio: string | null
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "solicitacoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      confirmar_recebimento: {
+        Args: { p_solicitacao_id: string }
+        Returns: {
+          avaliacao_consumidor: number | null
+          avaliacao_doador: number | null
+          cancelamento_motivo: string | null
+          codigo_rastreio: string | null
+          comentario_consumidor: string | null
+          comentario_doador: string | null
+          consumidor_id: string
+          created_at: string
+          data_aceite: string | null
+          data_compra: string | null
+          data_entrega: string | null
+          data_envio: string | null
+          doador_id: string | null
+          google_books_id: string
+          id: string
+          justificativa: string
+          livro_ano_publicacao: number | null
+          livro_autor: string | null
+          livro_capa_url: string | null
+          livro_editora: string | null
+          livro_isbn: string | null
+          livro_titulo: string
+          meio_envio: string | null
+          observacao_envio: string | null
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "solicitacoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      conta_bloqueada: { Args: { p_user_id: string }; Returns: boolean }
       desbloquear_conta_admin: {
         Args: { p_user_id: string }
         Returns: {
@@ -447,14 +342,205 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
+      is_admin: { Args: { p_user_id: string }; Returns: boolean }
+      is_consumidor: { Args: { p_user_id: string }; Returns: boolean }
+      is_doador: { Args: { p_user_id: string }; Returns: boolean }
       listar_auditoria_admin: {
-        Args: { p_evento?: string | null; p_limite?: number; p_offset?: number }
+        Args: { p_evento?: string; p_limite?: number; p_offset?: number }
         Returns: Json
       }
       listar_usuarios_admin: {
-        Args: { p_busca?: string | null; p_limite?: number; p_offset?: number }
+        Args: { p_busca?: string; p_limite?: number; p_offset?: number }
         Returns: Json
+      }
+      normalizar_codigo_rastreio: {
+        Args: { p_codigo: string }
+        Returns: string
+      }
+      obter_dados_entrega: { Args: { p_solicitacao_id: string }; Returns: Json }
+      obter_estatisticas_admin: { Args: never; Returns: Json }
+      obter_estatisticas_publicas: { Args: never; Returns: Json }
+      perfil_completo: { Args: { p_user_id: string }; Returns: boolean }
+      pode_gerenciar_doacao: {
+        Args: { p_ator: string; p_solicitacao_id: string }
+        Returns: {
+          avaliacao_consumidor: number | null
+          avaliacao_doador: number | null
+          cancelamento_motivo: string | null
+          codigo_rastreio: string | null
+          comentario_consumidor: string | null
+          comentario_doador: string | null
+          consumidor_id: string
+          created_at: string
+          data_aceite: string | null
+          data_compra: string | null
+          data_entrega: string | null
+          data_envio: string | null
+          doador_id: string | null
+          google_books_id: string
+          id: string
+          justificativa: string
+          livro_ano_publicacao: number | null
+          livro_autor: string | null
+          livro_capa_url: string | null
+          livro_editora: string | null
+          livro_isbn: string | null
+          livro_titulo: string
+          meio_envio: string | null
+          observacao_envio: string | null
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "solicitacoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      registrar_audit_log: {
+        Args: {
+          p_alvo_id: string
+          p_alvo_tipo: string
+          p_ator_id: string
+          p_evento: string
+          p_payload?: Json
+        }
+        Returns: undefined
+      }
+      registrar_avaliacao: {
+        Args: {
+          p_comentario?: string
+          p_nota: number
+          p_solicitacao_id: string
+        }
+        Returns: {
+          avaliacao_consumidor: number | null
+          avaliacao_doador: number | null
+          cancelamento_motivo: string | null
+          codigo_rastreio: string | null
+          comentario_consumidor: string | null
+          comentario_doador: string | null
+          consumidor_id: string
+          created_at: string
+          data_aceite: string | null
+          data_compra: string | null
+          data_entrega: string | null
+          data_envio: string | null
+          doador_id: string | null
+          google_books_id: string
+          id: string
+          justificativa: string
+          livro_ano_publicacao: number | null
+          livro_autor: string | null
+          livro_capa_url: string | null
+          livro_editora: string | null
+          livro_isbn: string | null
+          livro_titulo: string
+          meio_envio: string | null
+          observacao_envio: string | null
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "solicitacoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      registrar_compra: {
+        Args: { p_solicitacao_id: string }
+        Returns: {
+          avaliacao_consumidor: number | null
+          avaliacao_doador: number | null
+          cancelamento_motivo: string | null
+          codigo_rastreio: string | null
+          comentario_consumidor: string | null
+          comentario_doador: string | null
+          consumidor_id: string
+          created_at: string
+          data_aceite: string | null
+          data_compra: string | null
+          data_entrega: string | null
+          data_envio: string | null
+          doador_id: string | null
+          google_books_id: string
+          id: string
+          justificativa: string
+          livro_ano_publicacao: number | null
+          livro_autor: string | null
+          livro_capa_url: string | null
+          livro_editora: string | null
+          livro_isbn: string | null
+          livro_titulo: string
+          meio_envio: string | null
+          observacao_envio: string | null
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "solicitacoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      registrar_envio: {
+        Args: {
+          p_codigo_rastreio?: string
+          p_meio_envio: string
+          p_observacao_envio?: string
+          p_solicitacao_id: string
+        }
+        Returns: {
+          avaliacao_consumidor: number | null
+          avaliacao_doador: number | null
+          cancelamento_motivo: string | null
+          codigo_rastreio: string | null
+          comentario_consumidor: string | null
+          comentario_doador: string | null
+          consumidor_id: string
+          created_at: string
+          data_aceite: string | null
+          data_compra: string | null
+          data_entrega: string | null
+          data_envio: string | null
+          doador_id: string | null
+          google_books_id: string
+          id: string
+          justificativa: string
+          livro_ano_publicacao: number | null
+          livro_autor: string | null
+          livro_capa_url: string | null
+          livro_editora: string | null
+          livro_isbn: string | null
+          livro_titulo: string
+          meio_envio: string | null
+          observacao_envio: string | null
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "solicitacoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      validar_codigo_rastreio:
+        | { Args: { p_codigo: string }; Returns: string }
+        | { Args: { p_codigo: string; p_meio_envio: string }; Returns: string }
+      validar_digito_verificador_s10: {
+        Args: { p_codigo: string }
+        Returns: boolean
       }
     }
     Enums: {
@@ -474,12 +560,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -503,11 +589,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -528,11 +614,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -553,11 +639,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -570,11 +656,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
