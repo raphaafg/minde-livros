@@ -1,73 +1,58 @@
-# Welcome to your Lovable project
+# MINDÊ LIVROS
 
-## Project info
+**Movimento de Inclusão e Navegação para Doação e Educação**
 
-**URL**: https://lovable.dev/projects/0c1f15c4-3e26-4f26-bf29-9fd70b2afc72
+Plataforma web solidária que conecta pessoas que precisam de livros a doadores dispostos a contribuir para a democratização do acesso à leitura e à educação.
 
-## How can I edit this code?
+## Tecnologias utilizadas
 
-There are several ways of editing your application.
+- **Frontend:** React 18, TypeScript, Vite
+- **Interface e Estilização:** Tailwind CSS, shadcn/ui, Lucide Icons
+- **Backend e Banco de Dados:** Supabase (Autenticação, PostgreSQL com Row Level Security e Edge Functions)
+- **Formulários e Validação:** React Hook Form, Zod
 
-**Use Lovable**
+## Pré-requisitos
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/0c1f15c4-3e26-4f26-bf29-9fd70b2afc72) and start prompting.
+- [Node.js](https://nodejs.org/) (v18 ou superior) e npm
+- Projeto configurado no [Supabase](https://supabase.com/) (para URL e chave pública `anon`)
 
-Changes made via Lovable will be committed automatically to this repo.
+## Como executar localmente
 
-**Use your preferred IDE**
+1. Clone o repositório e acesse a pasta do projeto:
+   ```bash
+   git clone https://github.com/raphaafg/minde-livros.git
+   cd minde-livros
+   ```
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+2. Instale as dependências:
+   ```bash
+   npm install
+   ```
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+3. Configure as variáveis de ambiente a partir do arquivo de exemplo:
+   ```bash
+   cp .env.example .env
+   ```
+   Preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no `.env`.
 
-Follow these steps:
+4. Inicie o servidor de desenvolvimento:
+   ```bash
+   npm run dev
+   ```
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+5. Para gerar a versão de produção:
+   ```bash
+   npm run build
+   ```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+## Estrutura do projeto
 
-# Step 3: Install the necessary dependencies.
-npm i
+- `src/` — código-fonte da aplicação React (páginas, componentes, hooks e integrações)
+- `supabase/` — migrations SQL e Edge Functions
+- `docs/requirements/` — rastreabilidade de requisitos
+- `ref/` — materiais acadêmicos, documento de requisitos e diagrama de classes
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+## Autores
 
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/0c1f15c4-3e26-4f26-bf29-9fd70b2afc72) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+- Gabriel
+- Raphael

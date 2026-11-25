@@ -29,3 +29,10 @@ supabase/.temp
 # Ambiente e Cursor
 .env
 .cursor/
+
+# Documentação interna de desenvolvimento/auditoria e pacote de entrega
+docs/engineering/
+docs/audit/
+docs/testing/
+docs/ONBOARDING.md
+minde-livros.zip
