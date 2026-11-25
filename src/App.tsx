@@ -9,6 +9,7 @@ import { SkipToContent } from "@/components/common/SkipToContent";
 import { ScrollToTop } from "@/components/common/ScrollToTop";
 import { RouteFallback, AuthFallback } from "@/components/common/RouteFallback";
 import Index from "./pages/Index";
+import { PrivacyProvider } from "@/hooks/usePrivacy";
 
 const ComoFunciona = lazy(() => import("./pages/ComoFunciona"));
 const Contato = lazy(() => import("./pages/Contato"));
@@ -28,6 +29,7 @@ const App = () => (
         durante a troca de tema — a mudança deve ser instantânea, não uma onda. */}
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <AuthProvider>
+        <PrivacyProvider>
         <TooltipProvider>
           <Toaster />
           <BrowserRouter>
@@ -57,6 +59,7 @@ const App = () => (
             </Suspense>
           </BrowserRouter>
         </TooltipProvider>
+        </PrivacyProvider>
       </AuthProvider>
     </ThemeProvider>
   </QueryClientProvider>

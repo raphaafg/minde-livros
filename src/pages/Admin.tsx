@@ -31,6 +31,8 @@ import { StatCard } from "@/components/common/StatCard";
 import { StaggerItem } from "@/components/common/Stagger";
 import { ListRowsSkeleton, StatsRowSkeleton } from "@/components/common/skeletons";
 import { statsGridClassName } from "@/lib/card-styles";
+import { PrivacyControls } from "@/components/privacy/PrivacyControls";
+import { usePrivacy } from "@/hooks/usePrivacy";
 
 const AdminUsersPanel = lazy(() =>
   import("@/components/AdminUsersPanel").then((m) => ({ default: m.AdminUsersPanel })),
@@ -57,6 +59,7 @@ const Admin = () => {
   const { user, loading: authLoading } = useAuth();
   const { isAdmin, isComplete, loading: profileLoading } = useProfile(user?.id);
   const { toast } = useToast();
+  const privacy = usePrivacy();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [solicitacoes, setSolicitacoes] = useState<Solicitacao[]>([]);
   const [participantes, setParticipantes] = useState(
@@ -203,6 +206,7 @@ const Admin = () => {
         />
         <section className="py-12 md:py-16">
           <div className="container mx-auto max-w-6xl">
+          <PrivacyControls />
           <div className={statsGridClassName}>
             {statCards.map((s) => (
               <StatCard key={s.label} label={s.label} value={s.value} />
@@ -271,7 +275,13 @@ const Admin = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => exportSolicitacoesCsv(filtradas, participantes)}
+                  onClick={() => {
+                    if (privacy.enabled) {
+                      toast({ title: "Exportação protegida", description: "Desative o modo privacidade para exportar o CSV completo." });
+                      return;
+                    }
+                    exportSolicitacoesCsv(filtradas, participantes);
+                  }}
                   disabled={filtradas.length === 0}
                 >
                   <Download className="h-4 w-4 mr-1" />

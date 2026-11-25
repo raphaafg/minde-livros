@@ -30,6 +30,7 @@
 
     --muted: 220 16% 96%;
     --muted-foreground: 220 9% 42%;
+    --privacy-mask: 220 9% 65%;
 
     /* Superfície neutra de hover/seleção (semântica shadcn) */
     --accent: 220 14% 94%;
@@ -141,6 +142,7 @@
 
     --muted: 222 15% 16%;
     --muted-foreground: 220 10% 66%;
+    --privacy-mask: 220 9% 38%;
 
     --accent: 222 15% 19%;
     --accent-foreground: 220 14% 96%;
@@ -252,6 +254,18 @@
   .measure {
     max-width: 68ch;
   }
+}
+
+.privacy-placeholder { white-space: pre-wrap; overflow-wrap: anywhere; }
+.privacy-mask {
+  display: inline-block;
+  height: 0.8em;
+  max-width: 100%;
+  vertical-align: baseline;
+  border-radius: 2px;
+  background: hsl(var(--privacy-mask));
+  user-select: none;
+  pointer-events: none;
 }
 
 /* =============================================================================

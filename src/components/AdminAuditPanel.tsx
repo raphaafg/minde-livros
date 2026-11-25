@@ -23,10 +23,14 @@ import {
 import { ClipboardList } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { ProtectedField } from "@/components/privacy/ProtectedField";
+import { usePrivacy } from "@/hooks/usePrivacy";
+import { ProtectedAuditPayload } from "@/components/privacy/ProtectedAuditPayload";
 
 const PAGE_SIZE = 50;
 
 export function AdminAuditPanel() {
+  const privacy = usePrivacy();
   const [eventos, setEventos] = useState<AuditEntry[]>([]);
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
@@ -48,11 +52,11 @@ export function AdminAuditPanel() {
     } catch (err) {
       // A trilha de auditoria é a razão de existir do painel: um toast que some
       // deixaria a lista vazia sem explicar por quê.
-      setError(getErrorMessage(err, "Não foi possível listar os eventos de auditoria."));
+      setError(privacy.enabled ? "Não foi possível listar os eventos de auditoria." : getErrorMessage(err, "Não foi possível listar os eventos de auditoria."));
     } finally {
       setLoading(false);
     }
-  }, [offset, filtroEvento]);
+  }, [offset, filtroEvento, privacy.enabled]);
 
   useEffect(() => {
     load();
@@ -117,13 +121,13 @@ export function AdminAuditPanel() {
                   </span>
                 </div>
                 <p className="text-muted-foreground mt-1">
-                  Ator: {ev.ator_nome || ev.ator_email || ev.ator_id || "—"}
+                  Ator: <ProtectedField value={ev.ator_nome || ev.ator_email || ev.ator_id || "—"} kind={ev.ator_nome ? "name" : ev.ator_email ? "email" : "identifier"} />
                   {" · "}
-                  Alvo: {ev.alvo_tipo}/{ev.alvo_id.slice(0, 8)}…
+                  Alvo: {ev.alvo_tipo}/<ProtectedField value={`${ev.alvo_id.slice(0, 8)}…`} kind="identifier" />
                 </p>
                 {ev.payload && Object.keys(ev.payload).length > 0 && (
                   <pre className="mt-2 text-xs bg-muted p-2 rounded overflow-x-auto">
-                    {JSON.stringify(ev.payload, null, 2)}
+                    <ProtectedAuditPayload value={ev.payload} />
                   </pre>
                 )}
               </CardContent>

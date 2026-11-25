@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { comentarioAvaliacaoObrigatorio } from "@/services/solicitacoes";
+import { ProtectedInput } from "@/components/privacy/ProtectedField";
 
 interface RatingFormProps {
   dataEntrega: string | null;
@@ -60,6 +61,7 @@ export function RatingForm({
         <Label htmlFor="comentario-avaliacao">
           Comentário{comentarioObrigatorio ? " (obrigatório)" : " (opcional)"}
         </Label>
+        <ProtectedInput value={comentario} multiline>
         <Textarea
           id="comentario-avaliacao"
           placeholder={
@@ -72,6 +74,7 @@ export function RatingForm({
           rows={3}
           aria-invalid={comentarioObrigatorio && !comentario.trim() ? true : undefined}
         />
+        </ProtectedInput>
         {comentarioObrigatorio && (
           <p className="text-xs text-muted-foreground">
             Após 30 dias da entrega, o comentário passa a ser obrigatório.

@@ -29,11 +29,14 @@ import { ListRowsSkeleton } from "@/components/common/skeletons";
 import { StaggerItem } from "@/components/common/Stagger";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { ProtectedField, ProtectedInput } from "@/components/privacy/ProtectedField";
+import { usePrivacy } from "@/hooks/usePrivacy";
 
 const PAGE_SIZE = 20;
 
 export function AdminUsersPanel() {
   const { toast } = useToast();
+  const privacy = usePrivacy();
   const [usuarios, setUsuarios] = useState<UsuarioAdmin[]>([]);
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
@@ -53,11 +56,11 @@ export function AdminUsersPanel() {
       setUsuarios(result.usuarios);
       setTotal(result.total);
     } catch (err) {
-      setError(getErrorMessage(err, "Não foi possível listar os usuários."));
+      setError(privacy.enabled ? "Não foi possível listar os usuários." : getErrorMessage(err, "Não foi possível listar os usuários."));
     } finally {
       setLoading(false);
     }
-  }, [offset, busca]);
+  }, [offset, busca, privacy.enabled]);
 
   useEffect(() => {
     load();
@@ -82,7 +85,7 @@ export function AdminUsersPanel() {
     } catch (error) {
       toast({
         title: "Erro ao bloquear",
-        description: getErrorMessage(error, "Não foi possível bloquear a conta."),
+        description: privacy.enabled ? "Não foi possível bloquear a conta." : getErrorMessage(error, "Não foi possível bloquear a conta."),
         variant: "destructive",
       });
     } finally {
@@ -100,7 +103,7 @@ export function AdminUsersPanel() {
     } catch (error) {
       toast({
         title: "Erro ao desbloquear",
-        description: getErrorMessage(error, "Não foi possível desbloquear a conta."),
+        description: privacy.enabled ? "Não foi possível desbloquear a conta." : getErrorMessage(error, "Não foi possível desbloquear a conta."),
         variant: "destructive",
       });
     } finally {
@@ -115,6 +118,7 @@ export function AdminUsersPanel() {
           <Label htmlFor="busca-usuarios" className="sr-only">
             Buscar usuários
           </Label>
+          <ProtectedInput value={buscaInput} kind="email">
           <Input
             id="busca-usuarios"
             type="search"
@@ -122,6 +126,7 @@ export function AdminUsersPanel() {
             value={buscaInput}
             onChange={(e) => setBuscaInput(e.target.value)}
           />
+          </ProtectedInput>
         </div>
         <Button type="submit" variant="secondary" aria-label="Buscar usuários" isLoading={loading}>
           <Search className="h-4 w-4" aria-hidden="true" />
@@ -140,7 +145,7 @@ export function AdminUsersPanel() {
       ) : usuarios.length === 0 ? (
         <EmptyState
           icon={UserX}
-          title={busca ? `Nenhum usuário para "${busca}"` : "Nenhum usuário cadastrado"}
+          title={busca ? (privacy.enabled ? "Nenhum usuário encontrado" : `Nenhum usuário para "${busca}"`) : "Nenhum usuário cadastrado"}
           description={busca ? "Revise o termo buscado ou limpe o filtro." : undefined}
         />
       ) : (
@@ -150,8 +155,8 @@ export function AdminUsersPanel() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-base flex flex-wrap items-center gap-2">
-                  {u.nome_completo || "Sem nome"}
-                  <span className="text-sm font-normal text-muted-foreground">{u.email}</span>
+                  <ProtectedField value={u.nome_completo || "Sem nome"} kind="name" />
+                  <ProtectedField className="text-sm font-normal text-muted-foreground" value={u.email} kind="email" />
                   {u.is_admin && (
                     <span className="text-xs rounded-full bg-primary/10 text-primary px-2 py-0.5">
                       Admin
@@ -175,7 +180,7 @@ export function AdminUsersPanel() {
                   {format(new Date(u.created_at), "dd/MM/yyyy", { locale: ptBR })}
                 </p>
                 {u.bloqueio_motivo && (
-                  <p className="text-destructive text-xs">Motivo: {u.bloqueio_motivo}</p>
+                  <p className="text-destructive text-xs">Motivo: <ProtectedField value={u.bloqueio_motivo} /></p>
                 )}
                 {!u.is_admin && (
                   <div className="pt-2">
@@ -241,12 +246,13 @@ export function AdminUsersPanel() {
           <AlertDialogHeader>
             <AlertDialogTitle>Bloquear conta?</AlertDialogTitle>
             <AlertDialogDescription>
-              {bloquearTarget?.email} não poderá solicitar livros, aceitar doações ou registrar
+              <ProtectedField value={bloquearTarget?.email} kind="email" /> não poderá solicitar livros, aceitar doações ou registrar
               compras/envios.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-2 py-2">
             <Label htmlFor="motivo-bloqueio">Motivo (obrigatório)</Label>
+            <ProtectedInput value={motivo} multiline>
             <Textarea
               id="motivo-bloqueio"
               value={motivo}
@@ -254,6 +260,7 @@ export function AdminUsersPanel() {
               placeholder="Descreva o motivo do bloqueio (mín. 10 caracteres)..."
               className="min-h-[80px]"
             />
+            </ProtectedInput>
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={actionLoading}>Cancelar</AlertDialogCancel>

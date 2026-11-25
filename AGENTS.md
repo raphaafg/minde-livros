@@ -1,0 +1,3 @@
+# Presentation rules
+- Keep privacy presentation state in a session-scoped React context and render redacted placeholders instead of original DOM content; this protects every consumer including portaled dialogs without changing stored data or permissions.
+- Block the complete administrative CSV export at its service boundary while privacy mode is enabled; UI-only guards can be bypassed accidentally.

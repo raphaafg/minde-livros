@@ -42,7 +42,8 @@ import {
   type Solicitacao,
 } from "@/services/solicitacoes";
 import type { DadosEntrega } from "@/types/solicitacao";
-import { formatEndereco, parseEndereco } from "@/types/perfil";
+import { ProtectedAddress, ProtectedField, ProtectedInput } from "@/components/privacy/ProtectedField";
+import { usePrivacy } from "@/hooks/usePrivacy";
 import type { FaseTimeline } from "@/lib/solicitacao-timeline";
 import type { ParticipanteResumo } from "@/services/admin";
 
@@ -76,6 +77,7 @@ export function DonorRequestCard({
   const [envioError, setEnvioError] = useState<string | null>(null);
   const [dadosEntrega, setDadosEntrega] = useState<DadosEntrega | null>(null);
   const { toast } = useToast();
+  const privacy = usePrivacy();
 
   const mostrarEntrega = ["aceita", "comprada", "enviada", "entregue"].includes(
     solicitacao.status
@@ -104,7 +106,7 @@ export function DonorRequestCard({
     } catch (error) {
       toast({
         title: "Erro",
-        description: getErrorMessage(error, errorFallback),
+        description: privacy.enabled ? errorFallback : getErrorMessage(error, errorFallback),
         variant: "destructive",
       });
     } finally {
@@ -143,7 +145,7 @@ export function DonorRequestCard({
     } catch (error) {
       toast({
         title: "Erro ao cancelar",
-        description: getErrorMessage(error, "Não foi possível cancelar."),
+        description: privacy.enabled ? "Não foi possível cancelar." : getErrorMessage(error, "Não foi possível cancelar."),
         variant: "destructive",
       });
     } finally {
@@ -179,7 +181,7 @@ export function DonorRequestCard({
       "Envio registrado!",
       meioEnvio === "entrega_direta"
         ? "Entrega direta registrada."
-        : `Rastreio: ${validation.codigo}`,
+        : privacy.enabled ? "Envio registrado." : `Rastreio: ${validation.codigo}`,
       "Não foi possível registrar o envio."
     );
   };
@@ -198,7 +200,7 @@ export function DonorRequestCard({
     } catch (error) {
       toast({
         title: "Erro ao avaliar",
-        description: getErrorMessage(error, "Não foi possível enviar a avaliação."),
+        description: privacy.enabled ? "Não foi possível enviar a avaliação." : getErrorMessage(error, "Não foi possível enviar a avaliação."),
         variant: "destructive",
       });
     } finally {
@@ -231,16 +233,14 @@ export function DonorRequestCard({
             <p className="text-sm text-muted-foreground">
               Consumidor:{" "}
               <span className="text-foreground">
-                {adminMeta.consumidor?.nome_completo || "—"} (
-                {adminMeta.consumidor?.email || solicitacao.consumidor_id.slice(0, 8)})
+                <ProtectedField value={adminMeta.consumidor?.nome_completo || "—"} kind="name" /> (
+                <ProtectedField value={adminMeta.consumidor?.email || solicitacao.consumidor_id.slice(0, 8)} kind="email" />)
               </span>
             </p>
             <p className="text-sm text-muted-foreground">
               Doador:{" "}
               <span className="text-foreground">
-                {adminMeta.doador
-                  ? `${adminMeta.doador.nome_completo || "—"} (${adminMeta.doador.email})`
-                  : "—"}
+                {adminMeta.doador ? <><ProtectedField value={adminMeta.doador.nome_completo || "—"} kind="name" /> (<ProtectedField value={adminMeta.doador.email} kind="email" />)</> : "—"}
               </span>
             </p>
             {adminMeta.timeline && adminMeta.timeline.length > 0 && (
@@ -259,14 +259,14 @@ export function DonorRequestCard({
             )}
             {solicitacao.cancelamento_motivo && (
               <p className="text-xs text-destructive">
-                Motivo cancelamento: {solicitacao.cancelamento_motivo}
+                Motivo cancelamento: <ProtectedField value={solicitacao.cancelamento_motivo} />
               </p>
             )}
           </div>
         )}
 
         <div className="space-y-1.5">
-          <p className="text-sm leading-relaxed text-muted-foreground">{solicitacao.justificativa}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground"><ProtectedField value={solicitacao.justificativa} /></p>
         </div>
 
         {mostrarEntrega && dadosEntrega && (
@@ -275,15 +275,15 @@ export function DonorRequestCard({
               <MapPin className="h-4 w-4" />
               Dados para entrega
             </p>
-            <p className="text-sm">{dadosEntrega.nome_completo ?? "Nome não informado"}</p>
+            <p className="text-sm"><ProtectedField value={dadosEntrega.nome_completo ?? "Nome não informado"} kind="name" /></p>
             {dadosEntrega.telefone && (
               <p className="text-sm text-muted-foreground flex items-center gap-2">
                 <Phone className="h-4 w-4" />
-                {dadosEntrega.telefone}
+                <ProtectedField value={dadosEntrega.telefone} kind="phone" />
               </p>
             )}
             <p className="text-sm text-muted-foreground">
-              {formatEndereco(parseEndereco(dadosEntrega.endereco))}
+              <ProtectedAddress value={dadosEntrega.endereco} />
             </p>
           </div>
         )}
@@ -298,11 +298,11 @@ export function DonorRequestCard({
             {solicitacao.codigo_rastreio && (
               <p className="flex items-center gap-2">
                 <Truck className="h-4 w-4 text-primary" />
-                Rastreio: <span className="font-mono">{solicitacao.codigo_rastreio}</span>
+                Rastreio: <ProtectedField className="font-mono" value={solicitacao.codigo_rastreio} kind="tracking" />
               </p>
             )}
             {solicitacao.observacao_envio && (
-              <p className="text-muted-foreground">{solicitacao.observacao_envio}</p>
+              <p className="text-muted-foreground"><ProtectedField value={solicitacao.observacao_envio} /></p>
             )}
           </div>
         )}
@@ -327,7 +327,7 @@ export function DonorRequestCard({
         {solicitacao.avaliacao_doador != null && (
           <p className="text-sm text-muted-foreground">
             Sua avaliação: {solicitacao.avaliacao_doador}/5
-            {solicitacao.comentario_doador && ` — "${solicitacao.comentario_doador}"`}
+            {solicitacao.comentario_doador && <> — &quot;<ProtectedField value={solicitacao.comentario_doador} />&quot;</>}
           </p>
         )}
       </CardContent>
@@ -394,6 +394,7 @@ export function DonorRequestCard({
           {meioEnvio !== "entrega_direta" && (
             <div className="w-full space-y-2">
               <Label htmlFor={`rastreio-${solicitacao.id}`}>Código de rastreio</Label>
+              <ProtectedInput value={codigoRastreio} kind="tracking">
               <Input
                 id={`rastreio-${solicitacao.id}`}
                 placeholder={
@@ -402,6 +403,7 @@ export function DonorRequestCard({
                 value={codigoRastreio}
                 onChange={(e) => setCodigoRastreio(e.target.value)}
               />
+              </ProtectedInput>
               <p className="text-xs text-muted-foreground">
                 {meioEnvio === "correios"
                   ? "Formato Correios (S10) com dígito verificador."
@@ -413,6 +415,7 @@ export function DonorRequestCard({
           {meioEnvio === "entrega_direta" && (
             <div className="w-full space-y-2">
               <Label htmlFor={`obs-${solicitacao.id}`}>Como será a entrega?</Label>
+              <ProtectedInput value={observacaoEnvio} multiline>
               <Textarea
                 id={`obs-${solicitacao.id}`}
                 placeholder="Ex: Entrega combinada pessoalmente no campus..."
@@ -420,18 +423,21 @@ export function DonorRequestCard({
                 onChange={(e) => setObservacaoEnvio(e.target.value)}
                 className="min-h-[80px]"
               />
+              </ProtectedInput>
             </div>
           )}
 
           {meioEnvio !== "entrega_direta" && (
             <div className="w-full space-y-2">
               <Label htmlFor={`obs-opt-${solicitacao.id}`}>Observação (opcional)</Label>
+              <ProtectedInput value={observacaoEnvio}>
               <Input
                 id={`obs-opt-${solicitacao.id}`}
                 placeholder="Link de rastreio, transportadora..."
                 value={observacaoEnvio}
                 onChange={(e) => setObservacaoEnvio(e.target.value)}
               />
+              </ProtectedInput>
             </div>
           )}
 
@@ -479,6 +485,7 @@ export function DonorRequestCard({
           {isAdmin && (
             <div className="space-y-2">
               <Label htmlFor={`motivo-cancel-${solicitacao.id}`}>Motivo do cancelamento</Label>
+              <ProtectedInput value={cancelMotivo} multiline>
               <Textarea
                 id={`motivo-cancel-${solicitacao.id}`}
                 value={cancelMotivo}
@@ -486,6 +493,7 @@ export function DonorRequestCard({
                 placeholder="Descreva o motivo (mínimo 10 caracteres)..."
                 className="min-h-[80px]"
               />
+              </ProtectedInput>
             </div>
           )}
           <AlertDialogFooter>

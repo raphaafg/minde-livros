@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Solicitacao } from "@/services/solicitacoes";
+import { assertFullExportAllowed, readPrivacySettings } from "@/lib/privacy";
 
 export interface UsuarioAdmin {
   user_id: string;
@@ -115,6 +116,7 @@ export function exportSolicitacoesCsv(
   solicitacoes: Solicitacao[],
   participantes: Map<string, ParticipanteResumo>
 ): void {
+  assertFullExportAllowed(readPrivacySettings());
   const headers = [
     "id",
     "livro_titulo",

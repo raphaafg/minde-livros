@@ -19,6 +19,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { toast } from "@/hooks/use-toast";
 import { navItemsForRole } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { ProtectedField } from "@/components/privacy/ProtectedField";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -96,13 +97,13 @@ const Header = () => {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm" className="hidden gap-1.5 md:inline-flex">
                   <User aria-hidden="true" />
-                  <span className="max-w-32 truncate">{accountName}</span>
+                  <span className="max-w-32 truncate"><ProtectedField value={accountName} kind="name" /></span>
                   <ChevronDown className="opacity-60" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-48">
                 <DropdownMenuLabel className="font-normal text-muted-foreground">
-                  {user.email}
+                  <ProtectedField value={user.email} kind="email" />
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
@@ -172,7 +173,7 @@ const Header = () => {
 
               {user ? (
                 <div className="flex flex-col gap-1">
-                  <p className="truncate px-2 pb-2 text-xs text-muted-foreground">{user.email}</p>
+                  <p className="truncate px-2 pb-2 text-xs text-muted-foreground"><ProtectedField value={user.email} kind="email" /></p>
                   <Link
                     to="/perfil"
                     onClick={() => setIsMenuOpen(false)}
