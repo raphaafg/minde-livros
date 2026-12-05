@@ -13,6 +13,7 @@ import { PrivacyProvider } from "@/hooks/usePrivacy";
 
 const ComoFunciona = lazy(() => import("./pages/ComoFunciona"));
 const Contato = lazy(() => import("./pages/Contato"));
+const Feedback = lazy(() => import("./pages/Feedback"));
 const Solicitar = lazy(() => import("./pages/Solicitar"));
 const Doar = lazy(() => import("./pages/Doar"));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -43,6 +44,7 @@ const App = () => (
                 <Route path="/minhas-solicitacoes" element={<MinhasSolicitacoes />} />
                 <Route path="/doar" element={<Doar />} />
                 <Route path="/contato" element={<Contato />} />
+                <Route path="/feedback" element={<Feedback />} />
                 <Route
                   path="/auth"
                   element={

@@ -45,6 +45,34 @@ export type Database = {
         }
         Relationships: []
       }
+      feedbacks: {
+        Row: {
+          comentario: string
+          created_at: string
+          email: string
+          foto_path: string | null
+          id: string
+          nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          comentario: string
+          created_at?: string
+          email: string
+          foto_path?: string | null
+          id?: string
+          nome: string
+        }
+        Update: {
+          comentario?: string
+          created_at?: string
+          email?: string
+          foto_path?: string | null
+          id?: string
+          nome?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

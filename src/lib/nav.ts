@@ -6,6 +6,7 @@ export interface NavItem {
 const HOME: NavItem = { label: "Home", href: "/" };
 const COMO_FUNCIONA: NavItem = { label: "Como Funciona", href: "/como-funciona" };
 const CONTATO: NavItem = { label: "Contato", href: "/contato" };
+const FEEDBACK: NavItem = { label: "Feedback", href: "/feedback" };
 
 export const SOLICITAR: NavItem = { label: "Solicitar Livro", href: "/solicitar" };
 export const MINHAS: NavItem = { label: "Minhas Solicitações", href: "/minhas-solicitacoes" };
@@ -25,7 +26,7 @@ export function navItemsForRole(
   isAdmin = false,
 ): NavItem[] {
   const start = [HOME, COMO_FUNCIONA];
-  const end = [CONTATO];
+  const end = [CONTATO, FEEDBACK];
   const adminItems = isAdmin ? [ADMIN] : [];
 
   if (!isLoggedIn) {
