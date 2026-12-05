@@ -40,6 +40,9 @@ const AdminUsersPanel = lazy(() =>
 const AdminAuditPanel = lazy(() =>
   import("@/components/AdminAuditPanel").then((m) => ({ default: m.AdminAuditPanel })),
 );
+const AdminFeedbackPanel = lazy(() =>
+  import("@/components/AdminFeedbackPanel").then((m) => ({ default: m.AdminFeedbackPanel })),
+);
 
 type Solicitacao = Tables<"solicitacoes">;
 
@@ -238,6 +241,7 @@ const Admin = () => {
               </TabsTrigger>
               <TabsTrigger value="usuarios">Usuários</TabsTrigger>
               <TabsTrigger value="auditoria">Auditoria</TabsTrigger>
+              <TabsTrigger value="feedbacks">Feedbacks</TabsTrigger>
             </TabsList>
 
             <TabsContent value="solicitacoes" className="space-y-4">
@@ -321,6 +325,12 @@ const Admin = () => {
             <TabsContent value="auditoria">
               <Suspense fallback={<ListRowsSkeleton count={6} />}>
                 <AdminAuditPanel />
+              </Suspense>
+            </TabsContent>
+
+            <TabsContent value="feedbacks">
+              <Suspense fallback={<ListRowsSkeleton count={5} />}>
+                <AdminFeedbackPanel />
               </Suspense>
             </TabsContent>
           </Tabs>

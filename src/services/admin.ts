@@ -1,6 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Solicitacao } from "@/services/solicitacoes";
+import type { Tables } from "@/integrations/supabase/types";
 import { assertFullExportAllowed, readPrivacySettings } from "@/lib/privacy";
+import { feedbackReadPatch } from "@/lib/feedback-admin";
 
 export interface UsuarioAdmin {
   user_id: string;
@@ -71,6 +73,90 @@ export async function bloquearConta(userId: string, motivo: string) {
 
 export async function desbloquearConta(userId: string) {
   return supabase.rpc("desbloquear_conta_admin", { p_user_id: userId });
+}
+
+export type FeedbackAdmin = Tables<"feedbacks">;
+
+export interface FeedbackAdminFilters {
+  offset?: number;
+  limit?: number;
+  busca?: string;
+  somenteComFoto?: boolean;
+}
+
+export async function fetchFeedbacksAdmin({
+  offset = 0,
+  limit = 20,
+  busca,
+  somenteComFoto = false,
+}: FeedbackAdminFilters = {}): Promise<{ totalFiltrado: number; feedbacks: FeedbackAdmin[] }> {
+  let query = supabase
+    .from("feedbacks")
+    .select("*", { count: "exact" })
+    .order("created_at", { ascending: false });
+
+  const termo = busca?.trim();
+  if (termo) {
+    // Escape de curingas do ILIKE e dos caracteres reservados da sintaxe OR do PostgREST.
+    const seguro = termo
+      .replace(/\\/g, "\\\\")
+      .replace(/%/g, "\\%")
+      .replace(/_/g, "\\_")
+      .replace(/[",().]/g, " ");
+    query = query.or(`nome.ilike.%${seguro}%,email.ilike.%${seguro}%`);
+  }
+  if (somenteComFoto) query = query.not("foto_path", "is", null);
+
+  const { data, error, count } = await query.range(offset, offset + limit - 1);
+  if (error) throw error;
+  return { totalFiltrado: count ?? 0, feedbacks: data ?? [] };
+}
+
+export async function countFeedbacksAdmin(): Promise<number> {
+  const { count, error } = await supabase
+    .from("feedbacks")
+    .select("id", { count: "exact", head: true });
+  if (error) throw error;
+  return count ?? 0;
+}
+
+export async function setFeedbackLido(id: string, lido: boolean): Promise<FeedbackReadResult> {
+  const { data, error } = await supabase
+    .from("feedbacks")
+    .update(feedbackReadPatch(lido))
+    .eq("id", id)
+    .select("id, lido, lido_em")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export interface FeedbackReadResult {
+  id: string;
+  lido: boolean;
+  lido_em: string | null;
+}
+
+export async function excluirFeedbackAdmin(feedback: Pick<FeedbackAdmin, "id" | "foto_path">) {
+  const { error } = await supabase.from("feedbacks").delete().eq("id", feedback.id);
+  if (error) throw error;
+
+  if (feedback.foto_path) {
+    const { error: fotoError } = await supabase.storage
+      .from("feedback-fotos")
+      .remove([feedback.foto_path]);
+    // O registro já foi excluído; informe a falha de limpeza sem fingir que a exclusão falhou.
+    if (fotoError) return { fotoRemovida: false };
+  }
+  return { fotoRemovida: true };
+}
+
+export async function createFeedbackPhotoUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage
+    .from("feedback-fotos")
+    .createSignedUrl(path, 5 * 60);
+  if (error) throw error;
+  return data.signedUrl;
 }
 
 export async function fetchParticipantes(

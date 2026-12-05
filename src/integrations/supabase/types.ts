@@ -52,6 +52,8 @@ export type Database = {
           email: string
           foto_path: string | null
           id: string
+          lido: boolean
+          lido_em: string | null
           nome: string
         }
         ComputedFields: never
@@ -61,6 +63,8 @@ export type Database = {
           email: string
           foto_path?: string | null
           id?: string
+          lido?: boolean
+          lido_em?: string | null
           nome: string
         }
         Update: {
@@ -69,6 +73,8 @@ export type Database = {
           email?: string
           foto_path?: string | null
           id?: string
+          lido?: boolean
+          lido_em?: string | null
           nome?: string
         }
         Relationships: []
