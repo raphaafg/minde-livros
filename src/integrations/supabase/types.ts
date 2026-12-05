@@ -24,6 +24,7 @@ export type Database = {
           id: string
           payload: Json | null
         }
+        ComputedFields: never
         Insert: {
           alvo_id: string
           alvo_tipo: string
@@ -61,6 +62,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -124,6 +126,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avaliacao_consumidor?: number | null
           avaliacao_doador?: number | null
@@ -365,8 +368,14 @@ export type Database = {
         Returns: string
       }
       obter_dados_entrega: { Args: { p_solicitacao_id: string }; Returns: Json }
-      obter_estatisticas_admin: { Args: never; Returns: Json }
-      obter_estatisticas_publicas: { Args: never; Returns: Json }
+      obter_estatisticas_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      obter_estatisticas_publicas: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       perfil_completo: { Args: { p_user_id: string }; Returns: boolean }
       pode_gerenciar_doacao: {
         Args: { p_ator: string; p_solicitacao_id: string }
