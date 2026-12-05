@@ -57,16 +57,12 @@ const Feedback = () => {
 
     setEnviando(true);
     try {
-      const id = crypto.randomUUID();
-      let foto_path: string | null = null;
-      if (foto) {
-        const ext = foto.type.split("/")[1].replace("jpeg", "jpg");
-        foto_path = `${id}.${ext}`;
-        const { error } = await supabase.storage.from("feedback-fotos").upload(foto_path, foto, { contentType: foto.type });
-        if (error) throw error;
-      }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error } = await (supabase as any).from("feedbacks").insert({ id, nome: n, email: em, comentario: c, foto_path });
+      const body = new FormData();
+      body.append("nome", n);
+      body.append("email", em);
+      body.append("comentario", c);
+      if (foto) body.append("foto", foto);
+      const { error } = await supabase.functions.invoke("enviar-feedback", { body });
       if (error) throw error;
       toast.success("Obrigado pelo seu feedback!", { description: "Sua avaliação foi enviada com sucesso." });
       setNome(""); setEmail(""); setComentario(""); removerFoto(); setErrors({});
