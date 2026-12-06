@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { feedbackReadPatch } from "../src/lib/feedback-admin";
+import { feedbackReadPatch, feedbackSearchTerm } from "../src/lib/feedback-admin";
 
 describe("Gestão administrativa de feedbacks", () => {
   test("marcar como lido registra o momento exato da análise", () => {
@@ -15,5 +15,10 @@ describe("Gestão administrativa de feedbacks", () => {
       lido: false,
       lido_em: null,
     });
+  });
+
+  test("a busca preserva o e-mail completo e escapa curingas", () => {
+    expect(feedbackSearchTerm(" joao@example.com ")).toBe("joao@example.com");
+    expect(feedbackSearchTerm("Maria_100%")).toBe("Maria\\_100\\%");
   });
 });

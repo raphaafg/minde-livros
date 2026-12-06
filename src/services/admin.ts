@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Solicitacao } from "@/services/solicitacoes";
 import type { Tables } from "@/integrations/supabase/types";
 import { assertFullExportAllowed, readPrivacySettings } from "@/lib/privacy";
-import { feedbackReadPatch } from "@/lib/feedback-admin";
+import { feedbackReadPatch, feedbackSearchTerm } from "@/lib/feedback-admin";
 
 export interface UsuarioAdmin {
   user_id: string;
@@ -95,15 +95,9 @@ export async function fetchFeedbacksAdmin({
     .select("*", { count: "exact" })
     .order("created_at", { ascending: false });
 
-  const termo = busca?.trim();
+  const termo = feedbackSearchTerm(busca ?? "");
   if (termo) {
-    // Escape de curingas do ILIKE e dos caracteres reservados da sintaxe OR do PostgREST.
-    const seguro = termo
-      .replace(/\\/g, "\\\\")
-      .replace(/%/g, "\\%")
-      .replace(/_/g, "\\_")
-      .replace(/[",().]/g, " ");
-    query = query.or(`nome.ilike.%${seguro}%,email.ilike.%${seguro}%`);
+    query = query.or(`nome.ilike.%${termo}%,email.ilike.%${termo}%`);
   }
   if (somenteComFoto) query = query.not("foto_path", "is", null);
 
